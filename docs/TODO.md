@@ -17,6 +17,15 @@ Owner tags, after the priority:
 
 ---
 
+- **(P2) [agent] Replay and Record video don't start a paused clock.** `PresetPanel.tsx:143` and `ExportPanel.tsx:20`
+  write `playing: true` into the trial state, but `LabState` has no `playing` field and nothing reads it; the view
+  follows the trial clock's rate. So Replay on a paused clock jumps to the start and stays paused, and each write
+  goes through `useAgnew`, adding an undo step that changes nothing. Found reading the lab at 1719fbb for weasel's
+  guide (2026-12-13), not run. Closes when both start the trial clock and add no undo step.
+- **(P3) [agent] The README says grabbing the view turns auto-rotate off; the code does only for Orbit.**
+  `onUserOrbit` and `stopRotating` check `autoRotate === 'orbit'`, so spin, tumble, and fling keep turning. Also,
+  with Orbit on, a drag longer than 500 ms is two undo steps (auto-rotate off as it starts, the angle as it ends).
+  Closes when the README and the code agree and one drag is one step.
 - **Behind on blits.** It pins a blits 0.x release (agnew 0.8.1, fiddy 0.14.0, read 2026-11-25) against the current 1.4.0, a real migration rather than a bump. agnew is also not registered with alpo. Closes when it builds on blits 1.x.
 
 ## Use labkit's hash links and bare view
