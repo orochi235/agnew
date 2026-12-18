@@ -1,10 +1,18 @@
-import { TrialLoupe } from '@weasel-js/labkit/loupe';
-import { type RefObject, useCallback } from 'react';
+import { createPixelSource, useFrameSchedule, useLensRegion } from '@weasel-js/labkit/loupe';
+import { type RefObject, useMemo } from 'react';
 
-/** labkit's pixel lens over the render, switched from the trial's toolbar. The
- *  view keeps its drawing buffer, so the lens reads the WebGL canvas directly,
- *  with no capture after each draw. */
+/** Declares the render to the loupe every labkit `<Lab>` mounts, switched from
+ *  the trial's toolbar: a lens over the canvas enlarges its pixels. The view
+ *  keeps its drawing buffer, so the lens reads the WebGL canvas directly, with
+ *  no capture after each draw. Renders nothing. */
 export function ArtLoupe({ canvasRef }: { canvasRef: RefObject<HTMLCanvasElement | null> }) {
-  const source = useCallback(() => canvasRef.current, [canvasRef]);
-  return <TrialLoupe source={source} hostRef={canvasRef} />;
+  const onFrame = useFrameSchedule();
+  const sources = useMemo(
+    () => ({
+      pixels: createPixelSource({ source: () => canvasRef.current, host: () => canvasRef.current, onFrame }),
+    }),
+    [canvasRef, onFrame],
+  );
+  useLensRegion(canvasRef, sources);
+  return null;
 }
