@@ -116,7 +116,8 @@ headless on an M2 Max (Chrome, Metal) with a wave on the Harmonograph preset's
 50,000 points: GPU neon 60 fps, CPU neon 47, tube 33. `settings.gpu = false`
 draws lines on the CPU too; the smoke run compares the two for every preset.
 The lab puts both in a bar over the canvas (Space toggles play), and grabbing
-the view turns auto-rotate off so a chosen angle stays put.
+the view turns **Orbit** off so a chosen angle stays put. The modes that turn the
+curve rather than the camera (spin, tumble, and fling) keep going.
 
 `?bare` opens the lab presenting: the picture alone, for embedding. labkit's own
 `?present` does the same, and the lab's **Present** button presents in place

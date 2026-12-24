@@ -1,5 +1,5 @@
 import { TrialTransport, usePresentation, useTrialClock } from '@weasel-js/labkit';
-import { createAgnewView, frameAspect, shapeBox } from 'agnew/three';
+import { createAgnewView, frameAspect, shapeBox, type ViewSettings } from 'agnew/three';
 import { type CSSProperties, useCallback, useEffect, useRef, useState } from 'react';
 import { ArtLoupe } from './ArtLoupe';
 import { useFlyKeys } from './flyKeys';
@@ -12,6 +12,10 @@ function ShapeOutline({ box }: { box: { x: number; y: number; width: number; hei
   const vars = { '--x': `${box.x}px`, '--y': `${box.y}px`, '--w': `${box.width}px`, '--h': `${box.height}px` };
   return <div className="ag-shape" style={vars as CSSProperties} />;
 }
+
+/** `view` with the camera no longer turning on its own; a mode that turns the curve is left going. */
+const stopOrbit = (view: ViewSettings): ViewSettings =>
+  view.autoRotate === 'orbit' ? { ...view, autoRotate: 'off' } : view;
 
 /** The trial's content: the view's canvas, with the frame outline, the custom
  *  badge and the play controls over it — or, presented, the canvas alone. */
@@ -28,10 +32,9 @@ export function Picture() {
     const view = createAgnewView(canvasRef.current!, {
       design: state.design,
       settings: state.view,
-      // A chosen angle should stay put.
-      onUserOrbit: () =>
-        setState((s) => (s.view.autoRotate === 'orbit' ? { ...s, view: { ...s.view, autoRotate: 'off' } } : s)),
-      onCameraAngle: (angle) => setState((s) => ({ ...s, view: { ...s.view, ...angle } })),
+      // A chosen angle should stay put. Orbit already holds still under the drag, so both changes wait for its end
+      // and undo as one.
+      onCameraAngle: (angle) => setState((s) => ({ ...s, view: { ...stopOrbit(s.view), ...angle } })),
     });
     viewRef.current = view;
     requestAnimationFrame(() => view.fit());
@@ -63,7 +66,7 @@ export function Picture() {
   }, [clock, state.design.loop]);
 
   const stopRotating = useCallback(
-    () => setState((s) => (s.view.autoRotate === 'orbit' ? { ...s, view: { ...s.view, autoRotate: 'off' } } : s)),
+    () => setState((s) => (s.view.autoRotate === 'orbit' ? { ...s, view: stopOrbit(s.view) } : s)),
     [setState],
   );
   useFlyKeys(viewRef, stopRotating);

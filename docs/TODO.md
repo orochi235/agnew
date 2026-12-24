@@ -17,10 +17,6 @@ Owner tags, after the priority:
 
 ---
 
-- **(P3) [agent] The README says grabbing the view turns auto-rotate off; the code does only for Orbit.**
-  `onUserOrbit` and `stopRotating` check `autoRotate === 'orbit'`, so spin, tumble, and fling keep turning. Also,
-  with Orbit on, a drag longer than 500 ms is two undo steps (auto-rotate off as it starts, the angle as it ends).
-  Closes when the README and the code agree and one drag is one step.
 - **Not registered with alpo.** Closes when it is.
 
 ## Use labkit's hash links and bare view
