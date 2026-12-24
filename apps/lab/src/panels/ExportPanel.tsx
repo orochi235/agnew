@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { download, fileStem, presetLabel } from '../files';
+import { PlayButton } from '../PlayButton';
 import { useAgnew, useAgnewView } from '../session';
 
 /** PNGs at a multiple of screen resolution, and WebM recordings. */
 export function ExportPanel() {
-  const { state, setState } = useAgnew();
+  const { state } = useAgnew();
   const viewRef = useAgnewView();
   const [recording, setRecording] = useState(false);
   const [recordSeconds, setRecordSeconds] = useState(10);
@@ -17,7 +18,6 @@ export function ExportPanel() {
   const record = async () => {
     const view = viewRef.current;
     if (!view || recording) return;
-    setState((s) => ({ ...s, playing: true }));
     setRecording(true);
     try {
       download(await view.record(recordSeconds, { restartTrace: true }), `${stem}.webm`);
@@ -46,9 +46,9 @@ export function ExportPanel() {
           />
           s
         </label>
-        <button className="ag-btn" type="button" onClick={record} disabled={recording}>
+        <PlayButton onPress={record} disabled={recording}>
           {recording ? 'Recording…' : 'Record video'}
-        </button>
+        </PlayButton>
       </div>
     </div>
   );

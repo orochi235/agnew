@@ -2,6 +2,7 @@ import { type ConfigOption, ControlPanel, f, resolveConfigSchema, usePresentatio
 import { PRESETS, presetByName } from 'agnew';
 import { useMemo, useRef, useState } from 'react';
 import { download, fileStem, presetLabel } from '../files';
+import { PlayButton } from '../PlayButton';
 import { parsePresetFile, presetFile, SAVED_PREFIX, useSavedPresets } from '../saved';
 import { refit, useAgnew, useAgnewView } from '../session';
 import { type LabState, takeOpeningNotice } from '../state';
@@ -135,16 +136,7 @@ export function PresetPanel() {
         <button className="ag-btn" type="button" onClick={() => viewRef.current?.fit()}>
           Fit view
         </button>
-        <button
-          className="ag-btn"
-          type="button"
-          onClick={() => {
-            viewRef.current?.restartTrace();
-            setState((s) => ({ ...s, playing: true }));
-          }}
-        >
-          Replay
-        </button>
+        <PlayButton onPress={() => viewRef.current?.restartTrace()}>Replay</PlayButton>
         <button className="ag-btn" type="button" onClick={() => navigator.clipboard?.writeText(location.href)}>
           Copy link
         </button>
