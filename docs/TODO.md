@@ -26,11 +26,11 @@ Owner tags, after the priority:
   `onUserOrbit` and `stopRotating` check `autoRotate === 'orbit'`, so spin, tumble, and fling keep turning. Also,
   with Orbit on, a drag longer than 500 ms is two undo steps (auto-rotate off as it starts, the angle as it ends).
   Closes when the README and the code agree and one drag is one step.
-- **Behind on blits.** It pins a blits 0.x release (agnew 0.8.1, fiddy 0.14.0, read 2026-11-25) against the current 1.4.0, a real migration rather than a bump. agnew is also not registered with alpo. Closes when it builds on blits 1.x.
+- **Not registered with alpo.** Closes when it is.
 
 ## Use labkit's hash links and bare view
 
-weasel's labkit is gaining `@weasel-js/labkit/link` and `bareOf` (weasel batch 2026-11-26, unreleased).
+weasel's labkit has `@weasel-js/labkit/link` and `bareOf` since 2.1.0 (2026-12-13).
 - `packLink`/`unpackLink`/`useHashLink` keep a lab's state in the URL hash. They're versioned: a link
   from a newer version is refused with a report of what was dropped, and an older one goes through
   `migrate`. The codec is JSON or a binary one you supply. Writing the hash never creates undo steps.
@@ -38,12 +38,12 @@ weasel's labkit is gaining `@weasel-js/labkit/link` and `bareOf` (weasel batch 2
   `still` and `present`.
 
 Old links with no version prefix read as version 0 and go through `migrate`, so existing shared links
-can keep working. Once a weasel release carries this, drop this repo's own copy: `apps/lab/src/state.ts` and the encode/decode in `packages/agnew/src/codec.ts`. Its v1/v2 design versions map onto `migrate`. Closes when the
+can keep working. Drop this repo's own copy: `apps/lab/src/state.ts` and the encode/decode in `packages/agnew/src/codec.ts`. Its v1/v2 design versions map onto `migrate`. Closes when the
 lab uses labkit's.
 
 ## Describe params as weasel's `ParamShape`
 
-weasel added a plain-JSON param description (weasel batch 2026-11-26, unreleased).
+weasel has a plain-JSON param description since 2.1.0 (2026-12-13).
 - `ParamShape` lives in `@weasel-js/prefs-schema`, which a runtime library can import without labkit.
 - `f.params` in labkit compiles one to a config schema.
 
