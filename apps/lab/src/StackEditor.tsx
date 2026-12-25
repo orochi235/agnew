@@ -1,16 +1,16 @@
 import { ControlPanel, isAuto } from '@weasel-js/labkit';
 import { EffectList, type EffectKind, type EffectListItem } from '@weasel-js/ui';
-import { AUTO, BLOCK_KINDS, type Block, blockKind, createBlock, type Design, type ParamSpec } from 'agnew';
+import { AUTO, BLOCK_KINDS, type Block, blockKind, createBlock, type Design, type ParamSpecs } from 'agnew';
 import { useMemo, useState } from 'react';
 import { BlockMotions } from './BlockMotions';
-import { cachedParamSchema } from './schema';
+import { BLOCK_SCHEMAS } from './schema';
 import './StackEditor.css';
 
 /** Params with each `'auto'` shown as the spec's default, which is what
  *  labkit pins it back to. */
-function pinnable(params: Block['params'], specs: readonly ParamSpec[]): Block['params'] {
+function pinnable(params: Block['params'], specs: ParamSpecs): Block['params'] {
   const out = { ...params };
-  for (const spec of specs) if (out[spec.key] === AUTO) out[spec.key] = spec.default;
+  for (const [key, spec] of Object.entries(specs)) if (out[key] === AUTO) out[key] = spec.default;
   return out;
 }
 
@@ -49,7 +49,7 @@ export function StackEditor({ design, onChange }: Props) {
     return (
       <div className={b.enabled ? 'ag-card__body' : 'ag-card__body ag-card__body--off'}>
         <ControlPanel
-          schema={cachedParamSchema(b.kind, kind.params)}
+          schema={BLOCK_SCHEMAS[b.kind]}
           config={pinnable(b.params, kind.params)}
           setConfig={(path, value) => update(b.id, { params: { ...b.params, [path]: (isAuto(value) ? AUTO : value) as never } })}
           auto={new Set(Object.keys(b.params).filter((k) => b.params[k] === AUTO))}

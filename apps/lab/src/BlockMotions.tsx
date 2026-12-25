@@ -9,7 +9,7 @@ interface Props {
 
 /** The block's moving params: each one's motion, and a picker to start another. */
 export function BlockMotions({ block, onChange }: Props) {
-  const specs = blockKind(block.kind).params.filter((p): p is NumberParam => p.type === 'number');
+  const specs = Object.entries(blockKind(block.kind).params).flatMap(([key, p]) => (p.kind === 'number' ? [{ ...p, key }] : []));
   const motion = block.motion ?? {};
   const moving = specs.filter((s) => motion[s.key]);
   // A param on 'auto' has no value of its own for a wave to swing around.
@@ -20,7 +20,7 @@ export function BlockMotions({ block, onChange }: Props) {
     else delete next[key];
     onChange(Object.keys(next).length ? next : undefined);
   };
-  const valueOf = (s: NumberParam) => {
+  const valueOf = (s: NumberParam & { key: string }) => {
     const v = block.params[s.key];
     return typeof v === 'number' ? v : s.default;
   };

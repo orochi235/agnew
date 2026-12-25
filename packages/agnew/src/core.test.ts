@@ -158,6 +158,17 @@ describe('codec', () => {
     expect(refused).toEqual(['a version 3 design']);
   });
 
+  it('knows a param only by a key of its own', () => {
+    const dropped: string[] = [];
+    const wave = { kind: 'wave', shape: 'sine', cycles: 1, depth: 1, phase: 0 };
+    const back = sanitizeDesign(
+      { blocks: [{ kind: 'arm', params: { constructor: 1 }, motion: { toString: wave, freq: wave } }] },
+      dropped,
+    )!;
+    expect(dropped).toEqual(['arm’s constructor', 'the motion on arm’s toString']);
+    expect(Object.keys(back.blocks[0].motion!)).toEqual(['freq']);
+  });
+
   it('drops nothing from a design it wrote itself', () => {
     for (const p of PRESETS) {
       const dropped: string[] = [];

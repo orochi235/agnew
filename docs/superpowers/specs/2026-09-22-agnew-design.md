@@ -29,8 +29,8 @@ are unbuilt.
 
 A **design** is `{ version, blocks, turns, samples, loop, passes, morph? }`. Each **block** is
 `{ id, kind, enabled, params }`. A block kind declares its parameters as plain
-`ParamSpec` data (key, label, default, range, step, or options) — the app maps
-these to labkit controls, so the library never depends on labkit.
+data, a weasel `ParamShape` (label, default, range, step, or options, by key) —
+labkit's `f.params` makes the controls, so the library never depends on labkit.
 
 Evaluation runs time `t` over `[0, turns·2π]`. The pen starts at the origin and
 each enabled block, in order, maps the running point:

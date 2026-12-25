@@ -1,5 +1,5 @@
 import { packLink, unpackLink } from '@weasel-js/labkit/link';
-import { PRESETS } from 'agnew';
+import { BLOCK_KINDS, PRESETS } from 'agnew';
 import { DEFAULT_VIEW } from 'agnew/three';
 import { describe, expect, it } from 'vitest';
 import { LINK, linkNotice, upgraded } from './link';
@@ -22,6 +22,25 @@ describe('a link', () => {
   it('carries no block ids, so the same design is the same link', () => {
     const p = PRESETS[0];
     expect(packLink({ ...states[0], design: p.design() }, LINK)).toBe(packLink({ ...states[0], design: p.design() }, LINK));
+  });
+});
+
+/** A link written before block params were weasel's `ParamShape`: one block of each kind, some params on `'auto'`. */
+const EVERY_BLOCK =
+  '#1.eyJwcmVzZXQiOiJldmVyeSBibG9jayIsImRlc2lnbiI6eyJ2ZXJzaW9uIjoyLCJibG9ja3MiOlt7ImtpbmQiOiJhcm0iLCJlbmFibGVkIjp0cnVlLCJwYXJhbXMiOnsicmFkaXVzIjowLjMxLCJmcmVxIjozLCJwaGFzZSI6MCwidGlsdFgiOjAsInRpbHRZIjowfSwibW90aW9uIjp7InBoYXNlIjp7ImtpbmQiOiJ3YXZlIiwic2hhcGUiOiJzaW5lIiwiY3ljbGVzIjoyLCJkZXB0aCI6MjAsInBoYXNlIjowfX19LHsia2luZCI6InBlbmR1bHVtIiwiZW5hYmxlZCI6dHJ1ZSwicGFyYW1zIjp7ImF4aXMiOiJ6IiwiYW1wbGl0dWRlIjowLjYsImZyZXEiOjIsInBoYXNlIjowLCJkYW1waW5nIjowfX0seyJraW5kIjoidG9ydXNLbm90IiwiZW5hYmxlZCI6dHJ1ZSwicGFyYW1zIjp7InAiOjcsInEiOjE3LCJSIjowLjcsInIiOjAuMywicGhhc2UiOjAsInVucm9sbFUiOjAsInVucm9sbFYiOjB9fSx7ImtpbmQiOiJ3cmFwU3BoZXJlIiwiZW5hYmxlZCI6dHJ1ZSwicGFyYW1zIjp7InJhZGl1cyI6MSwid3JhcCI6MS40fX0seyJraW5kIjoid3JhcFRvcnVzIiwiZW5hYmxlZCI6dHJ1ZSwicGFyYW1zIjp7IlIiOjAuNzUsInIiOjAuMywidVNjYWxlIjoxLCJ2U2NhbGUiOjMuMTQsInVEcmlmdCI6MSwidkRyaWZ0IjowLCJ1bnJvbGxVIjowLCJ1bnJvbGxWIjowfX0seyJraW5kIjoidG9ydXNQYXRjaCIsImVuYWJsZWQiOnRydWUsInBhcmFtcyI6eyJSIjowLjksInIiOiJhdXRvIiwidTAiOi05MCwidjAiOi0xODAsInUxIjo5MCwidjEiOjE4MCwidHVybiI6MCwiYXNwZWN0IjoiYXV0byJ9fSx7ImtpbmQiOiJkZWNheSIsImVuYWJsZWQiOnRydWUsInBhcmFtcyI6eyJyYXRlIjowLjA1fX0seyJraW5kIjoicHJlY2VzcyIsImVuYWJsZWQiOnRydWUsInBhcmFtcyI6eyJheGlzIjoieSIsInJhdGUiOjN9fSx7ImtpbmQiOiJzY2FsZSIsImVuYWJsZWQiOnRydWUsInBhcmFtcyI6eyJ4IjoxLCJ5IjoxLCJ6IjoxfX1dLCJ0dXJucyI6MTIsInNhbXBsZXMiOiJhdXRvIiwibG9vcCI6MTIsInBhc3NlcyI6MX0sInZpZXciOnsic3R5bGUiOiJuZW9uIiwicGFsZXR0ZSI6ImF1cm9yYSIsImJhY2tncm91bmQiOiIjMDUwNjBhIiwibGluZVdpZHRoIjoiYXV0byIsImxpbmVPcGFjaXR5IjoiYXV0byIsInR1YmVSYWRpdXMiOjAuMDEyLCJyaWJib25XaWR0aCI6MC4wMzUsInJpYmJvblR3aXN0Ijo0MCwiYmxvb20iOiJhdXRvIiwibGF5ZXJzIjp7ImN1cnZlIjp0cnVlLCJ0cmFjZSI6ZmFsc2UsIm1lY2hhbmlzbSI6ZmFsc2V9LCJncHUiOnRydWUsImF1dG9Sb3RhdGUiOiJvcmJpdCIsImZpdCI6Im9yYml0IiwiYXppbXV0aCI6MTksImVsZXZhdGlvbiI6MTUsInNoYXBlIjoiZnJlZSIsInJhdGlvVyI6MzAsInJhdGlvSCI6MSwic3RyZXRjaCI6ZmFsc2UsImh1ZSI6MCwiZmlsdGVyIjoibm9uZSJ9fQ';
+
+describe('a link from before params were a ParamShape', () => {
+  it('opens whole, and is written again as it was', () => {
+    const read = reading(EVERY_BLOCK);
+    expect(read).toMatchObject({ ok: true, dropped: [] });
+    if (!read.ok) return;
+    const { blocks } = read.value.design;
+    expect(blocks.map((b) => b.kind)).toEqual(BLOCK_KINDS.map((k) => k.kind));
+    expect(blocks[0].params).toEqual({ radius: 0.31, freq: 3, phase: 0, tiltX: 0, tiltY: 0 });
+    expect(blocks[0].motion).toEqual({ phase: { kind: 'wave', shape: 'sine', cycles: 2, depth: 20, phase: 0 } });
+    expect(blocks[1].params.axis).toBe('z');
+    expect(blocks[5].params).toMatchObject({ R: 0.9, r: 'auto', u0: -90, aspect: 'auto' });
+    expect(`#${packLink(read.value, LINK)}`).toBe(EVERY_BLOCK);
   });
 });
 

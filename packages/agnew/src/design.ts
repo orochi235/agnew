@@ -55,9 +55,9 @@ export function createBlock(kind: string, params: ParamValues = {}): Block {
 function resolved(block: Block, context: EvalContext): ParamValues {
   const kind = blockKind(block.kind);
   const params = { ...defaultParams(kind.params), ...block.params };
-  for (const spec of kind.params) {
-    if (spec.type === 'number' && params[spec.key] === AUTO) {
-      params[spec.key] = kind.autoParam?.(spec.key, context) ?? spec.default;
+  for (const [key, spec] of Object.entries(kind.params)) {
+    if (spec.kind === 'number' && params[key] === AUTO) {
+      params[key] = kind.autoParam?.(key, context) ?? spec.default;
     }
   }
   return params;

@@ -42,6 +42,7 @@ export {
   defaultParams,
   type NumberParam,
   type ParamSpec,
+  type ParamSpecs,
   type ParamValue,
   type ParamValues,
 } from './params.js';

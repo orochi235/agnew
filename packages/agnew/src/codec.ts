@@ -11,7 +11,7 @@ export const MAX_BLOCKS = 64;
 const isRecord = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v);
 
-const isNumberParam = (kind: BlockKind, key: string) => kind.params.some((p) => p.key === key && p.type === 'number');
+const isNumberParam = (kind: BlockKind, key: string) => Object.hasOwn(kind.params, key) && kind.params[key].kind === 'number';
 
 function sanitizeBlocks(raw: unknown, dropped: string[]): Block[] {
   if (!Array.isArray(raw)) return [];
@@ -33,18 +33,18 @@ function sanitizeBlocks(raw: unknown, dropped: string[]): Block[] {
     const params = defaultParams(kind.params);
     const given = isRecord(item.params) ? item.params : {};
     for (const key of Object.keys(given)) {
-      if (!kind.params.some((p) => p.key === key)) dropped.push(`${kind.kind}’s ${key}`);
+      if (!Object.hasOwn(kind.params, key)) dropped.push(`${kind.kind}’s ${key}`);
     }
-    for (const spec of kind.params) {
-      if (!(spec.key in given)) continue;
-      const v = given[spec.key];
+    for (const [key, spec] of Object.entries(kind.params)) {
+      if (!(key in given)) continue;
+      const v = given[key];
       const ok =
-        (spec.type === 'number' && typeof v === 'number' && Number.isFinite(v)) ||
-        (spec.type === 'number' && spec.auto === true && v === AUTO) ||
-        (spec.type === 'boolean' && typeof v === 'boolean') ||
-        (spec.type === 'choice' && typeof v === 'string' && spec.options.includes(v));
-      if (ok) params[spec.key] = v as ParamValue;
-      else dropped.push(`${kind.kind}’s ${spec.key}`);
+        (spec.kind === 'number' && typeof v === 'number' && Number.isFinite(v)) ||
+        (spec.kind === 'number' && spec.auto !== undefined && v === AUTO) ||
+        (spec.kind === 'boolean' && typeof v === 'boolean') ||
+        (spec.kind === 'enum' && typeof v === 'string' && spec.options.includes(v));
+      if (ok) params[key] = v as ParamValue;
+      else dropped.push(`${kind.kind}’s ${key}`);
     }
     const block: Block = { id: newBlockId(), kind: kind.kind, enabled: item.enabled !== false, params };
     if (isRecord(item.motion)) {

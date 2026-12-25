@@ -51,8 +51,9 @@ far.
 | Precess | modifier | Slowly rotates the whole figure about an axis |
 | Scale | modifier | Per-axis scale |
 
-Each block kind describes its parameters as plain data (`ParamSpec`), so any UI
-can build controls for it; the lab maps them to labkit panels.
+Each block kind describes its parameters as plain data, keyed by name: a
+`ParamShape` from `@weasel-js/prefs-schema`, so any UI can build controls for
+it. The lab hands one to labkit's `f.params` and gets a panel.
 
 ### Moving designs
 

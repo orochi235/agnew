@@ -1,4 +1,4 @@
-import { autoNum, choice, num, type ParamSpec, type ParamValues } from './params.js';
+import { autoNum, choice, num, type ParamSpecs, type ParamValues } from './params.js';
 import { patchAt, torusAt } from './torus.js';
 import { rotateX, rotateY, rotateZ, type Vec3 } from './vec.js';
 
@@ -14,7 +14,7 @@ export interface BlockKind {
   label: string;
   /** Sources add a motion to the pen; modifiers transform everything so far. */
   role: 'source' | 'modifier';
-  params: readonly ParamSpec[];
+  params: ParamSpecs;
   apply(p: Vec3, t: number, params: ParamValues): Vec3;
   /**
    * A modifier that is linear at any fixed `t` (scale, rotate). Earlier joints
@@ -42,20 +42,20 @@ const axisRotate = (axis: string): ((v: Vec3, a: number) => Vec3) =>
 const unitAxis = (axis: string): Vec3 => (axis === 'x' ? [1, 0, 0] : axis === 'y' ? [0, 1, 0] : [0, 0, 1]);
 
 /** Straighten the torus's circles into a flat strip: 0 is the torus, 1 flat. */
-const unrollAround = num('unrollU', 'Unroll around', 0, 0, 1, 0.01);
-const unrollThrough = num('unrollV', 'Unroll through', 0, 0, 1, 0.01);
+const unrollU = num('Unroll around', 0, 0, 1, 0.01);
+const unrollV = num('Unroll through', 0, 0, 1, 0.01);
 
 export const arm: BlockKind = {
   kind: 'arm',
   label: 'Epicycle arm',
   role: 'source',
-  params: [
-    num('radius', 'Radius', 0.5, 0, 2, 0.01),
-    num('freq', 'Frequency', 3, -200, 200, 0.01),
-    num('phase', 'Phase', 0, 0, 360, 1, '°'),
-    num('tiltX', 'Tilt X', 0, -180, 180, 1, '°'),
-    num('tiltY', 'Tilt Y', 0, -180, 180, 1, '°'),
-  ],
+  params: {
+    radius: num('Radius', 0.5, 0, 2, 0.01),
+    freq: num('Frequency', 3, -200, 200, 0.01),
+    phase: num('Phase', 0, 0, 360, 1, '°'),
+    tiltX: num('Tilt X', 0, -180, 180, 1, '°'),
+    tiltY: num('Tilt Y', 0, -180, 180, 1, '°'),
+  },
   apply(p, t, q) {
     const a = n(q, 'freq') * t + n(q, 'phase') * DEG;
     let v: Vec3 = [n(q, 'radius') * Math.cos(a), n(q, 'radius') * Math.sin(a), 0];
@@ -68,13 +68,13 @@ export const pendulum: BlockKind = {
   kind: 'pendulum',
   label: 'Pendulum',
   role: 'source',
-  params: [
-    choice('axis', 'Axis', 'x', ['x', 'y', 'z']),
-    num('amplitude', 'Amplitude', 0.6, 0, 2, 0.01),
-    num('freq', 'Frequency', 2, 0, 1000, 0.001),
-    num('phase', 'Phase', 0, 0, 360, 1, '°'),
-    num('damping', 'Damping', 0, 0, 1, 0.001),
-  ],
+  params: {
+    axis: choice('Axis', 'x', ['x', 'y', 'z']),
+    amplitude: num('Amplitude', 0.6, 0, 2, 0.01),
+    freq: num('Frequency', 2, 0, 1000, 0.001),
+    phase: num('Phase', 0, 0, 360, 1, '°'),
+    damping: num('Damping', 0, 0, 1, 0.001),
+  },
   apply(p, t, q) {
     const s =
       n(q, 'amplitude') *
@@ -89,15 +89,15 @@ export const torusKnot: BlockKind = {
   kind: 'torusKnot',
   label: 'Torus winding',
   role: 'source',
-  params: [
-    num('p', 'Around (p)', 7, 1, 60, 1),
-    num('q', 'Through (q)', 17, 1, 60, 1),
-    num('R', 'Major radius', 0.7, 0, 2, 0.01),
-    num('r', 'Minor radius', 0.3, 0, 1.5, 0.01),
-    num('phase', 'Phase', 0, 0, 360, 1, '°'),
-    unrollAround,
-    unrollThrough,
-  ],
+  params: {
+    p: num('Around (p)', 7, 1, 60, 1),
+    q: num('Through (q)', 17, 1, 60, 1),
+    R: num('Major radius', 0.7, 0, 2, 0.01),
+    r: num('Minor radius', 0.3, 0, 1.5, 0.01),
+    phase: num('Phase', 0, 0, 360, 1, '°'),
+    unrollU,
+    unrollV,
+  },
   apply(p, t, q) {
     const u = n(q, 'p') * t;
     const v = n(q, 'q') * t + n(q, 'phase') * DEG;
@@ -115,10 +115,10 @@ export const wrapSphere: BlockKind = {
   kind: 'wrapSphere',
   label: 'Wrap onto sphere',
   role: 'modifier',
-  params: [
-    num('radius', 'Radius', 1, 0.1, 2, 0.01),
-    num('wrap', 'Wrap amount', 1.4, 0, 4, 0.01),
-  ],
+  params: {
+    radius: num('Radius', 1, 0.1, 2, 0.01),
+    wrap: num('Wrap amount', 1.4, 0, 4, 0.01),
+  },
   /** The flat pattern's distance from the origin becomes the polar angle; its
    *  height becomes altitude above the surface. */
   apply([x, y, z], _t, q) {
@@ -143,16 +143,16 @@ export const wrapTorus: BlockKind = {
   kind: 'wrapTorus',
   label: 'Wrap onto torus',
   role: 'modifier',
-  params: [
-    num('R', 'Major radius', 0.75, 0.1, 2, 0.01),
-    num('r', 'Minor radius', 0.3, 0.02, 1.5, 0.01),
-    num('uScale', 'X → around', 1, 0, 10, 0.01),
-    num('vScale', 'Y → through', 3.14, 0, 10, 0.01),
-    num('uDrift', 'Drift around', 1, -20, 20, 0.01),
-    num('vDrift', 'Drift through', 0, -20, 20, 0.01),
-    unrollAround,
-    unrollThrough,
-  ],
+  params: {
+    R: num('Major radius', 0.75, 0.1, 2, 0.01),
+    r: num('Minor radius', 0.3, 0.02, 1.5, 0.01),
+    uScale: num('X → around', 1, 0, 10, 0.01),
+    vScale: num('Y → through', 3.14, 0, 10, 0.01),
+    uDrift: num('Drift around', 1, -20, 20, 0.01),
+    vDrift: num('Drift through', 0, -20, 20, 0.01),
+    unrollU,
+    unrollV,
+  },
   /** x and y become angles around and through the torus, each with an
    *  optional steady drift; z becomes altitude above the surface. */
   apply([x, y, z], t, q) {
@@ -179,16 +179,16 @@ export const torusPatch: BlockKind = {
   kind: 'torusPatch',
   label: 'Torus patch',
   role: 'modifier',
-  params: [
-    autoNum('R', 'Major radius', 0.72, 0.1, 2, 0.01),
-    autoNum('r', 'Minor radius', 0.3, 0.02, 1.5, 0.01),
-    num('u0', 'Corner A around', -90, -360, 360, 1, '°'),
-    num('v0', 'Corner A through', -180, -360, 360, 1, '°'),
-    num('u1', 'Corner B around', 90, -360, 360, 1, '°'),
-    num('v1', 'Corner B through', 180, -360, 360, 1, '°'),
-    num('turn', 'Turn', 0, -180, 180, 1, '°'),
-    autoNum('aspect', 'Width ÷ height', 8, 0.1, 60, 0.1),
-  ],
+  params: {
+    R: autoNum('Major radius', 0.72, 0.1, 2, 0.01),
+    r: autoNum('Minor radius', 0.3, 0.02, 1.5, 0.01),
+    u0: num('Corner A around', -90, -360, 360, 1, '°'),
+    v0: num('Corner A through', -180, -360, 360, 1, '°'),
+    u1: num('Corner B around', 90, -360, 360, 1, '°'),
+    v1: num('Corner B through', 180, -360, 360, 1, '°'),
+    turn: num('Turn', 0, -180, 180, 1, '°'),
+    aspect: autoNum('Width ÷ height', 8, 0.1, 60, 0.1),
+  },
   /** The radii follow the torus the curve was laid on, and the shape the
    *  frame it is drawn in. */
   autoParam(key, context) {
@@ -209,7 +209,7 @@ export const decay: BlockKind = {
   label: 'Decay',
   role: 'modifier',
   linear: true,
-  params: [num('rate', 'Rate per turn', 0.05, 0, 2, 0.001)],
+  params: { rate: num('Rate per turn', 0.05, 0, 2, 0.001) },
   apply(p, t, q) {
     const k = Math.exp((-n(q, 'rate') * t) / TAU);
     return [p[0] * k, p[1] * k, p[2] * k];
@@ -221,10 +221,10 @@ export const precess: BlockKind = {
   label: 'Precess',
   role: 'modifier',
   linear: true,
-  params: [
-    choice('axis', 'Axis', 'y', ['x', 'y', 'z']),
-    num('rate', 'Degrees per turn', 3, -180, 180, 0.1, '°'),
-  ],
+  params: {
+    axis: choice('Axis', 'y', ['x', 'y', 'z']),
+    rate: num('Degrees per turn', 3, -180, 180, 0.1, '°'),
+  },
   apply(p, t, q) {
     return axisRotate(q.axis as string)(p, ((n(q, 'rate') * DEG) * t) / TAU);
   },
@@ -235,11 +235,11 @@ export const scaleBlock: BlockKind = {
   label: 'Scale',
   role: 'modifier',
   linear: true,
-  params: [
-    num('x', 'X', 1, -3, 3, 0.01),
-    num('y', 'Y', 1, -3, 3, 0.01),
-    num('z', 'Z', 1, -3, 3, 0.01),
-  ],
+  params: {
+    x: num('X', 1, -3, 3, 0.01),
+    y: num('Y', 1, -3, 3, 0.01),
+    z: num('Z', 1, -3, 3, 0.01),
+  },
   apply(p, _t, q) {
     return [p[0] * n(q, 'x'), p[1] * n(q, 'y'), p[2] * n(q, 'z')];
   },
