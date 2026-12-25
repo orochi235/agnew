@@ -8,19 +8,6 @@ const kinds = new Map(BLOCK_KINDS.map((k) => [k.kind, k]));
 /** The most blocks a design's stack, or its morph target's, may hold. */
 export const MAX_BLOCKS = 64;
 
-/** Any JSON value as a URL-safe base64 string. */
-export function encode(value: unknown): string {
-  const bytes = new TextEncoder().encode(JSON.stringify(value));
-  let bin = '';
-  for (const b of bytes) bin += String.fromCharCode(b);
-  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-}
-
-export function decode(text: string): unknown {
-  const bin = atob(text.replace(/-/g, '+').replace(/_/g, '/'));
-  return JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0))));
-}
-
 const isRecord = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v);
 

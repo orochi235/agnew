@@ -1,10 +1,12 @@
 import { TrialTransport, usePresentation, useTrialClock } from '@weasel-js/labkit';
+import { useHashLink } from '@weasel-js/labkit/link';
 import { createAgnewView, frameAspect, shapeBox, type ViewSettings } from 'agnew/three';
 import { type CSSProperties, useCallback, useEffect, useRef, useState } from 'react';
 import { ArtLoupe } from './ArtLoupe';
 import { useFlyKeys } from './flyKeys';
-import { useAgnew, useAgnewView } from './session';
-import { writeHash } from './state';
+import { LINK, linkNotice } from './link';
+import { refit, setNote, useAgnew, useAgnewView } from './session';
+import type { LabState } from './state';
 
 /** Dims everything outside the frame's shape. Its geometry is live, so it
  *  arrives as custom properties rather than a class. */
@@ -70,10 +72,13 @@ export function Picture() {
     [setState],
   );
   useFlyKeys(viewRef, stopRotating);
-  useEffect(() => {
-    const id = setTimeout(() => writeHash(state), 250);
-    return () => clearTimeout(id);
-  }, [state]);
+  const openLink = (next: LabState) => {
+    setNote('');
+    setState(next);
+    refit(viewRef);
+  };
+  // A link is reported before it is opened, and opening it clears the note.
+  useHashLink(state, openLink, LINK, { onReport: (read) => queueMicrotask(() => setNote(linkNotice(read))) });
 
   const aspect = frameAspect(state.view);
   return (

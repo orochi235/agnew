@@ -11,7 +11,8 @@ import { basename, join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright-core';
-import { encode, portableDesign } from '../packages/agnew/dist/index.js';
+import { portableDesign } from '../packages/agnew/dist/index.js';
+import { labHash } from './link.mjs';
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
@@ -37,8 +38,8 @@ for (const look of selected) {
   i += 1;
   const page = await browser.newPage({ viewport: { width: look.width, height: look.height }, deviceScaleFactor: 2 });
   page.on('pageerror', (e) => errors.push(e.message));
-  const hash = encode({ preset: '', design: portableDesign(look.design), view: look.view });
-  await page.goto(`${values.url}/?bare#s=${hash}`);
+  const hash = labHash({ preset: '', design: portableDesign(look.design), view: look.view });
+  await page.goto(`${values.url}/?bare${hash}`);
   await page.waitForSelector('.ag-canvas');
   await page.waitForTimeout(2500);
   const path = join(out, `${look.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.png`);

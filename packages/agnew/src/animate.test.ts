@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { animate } from './animate.js';
-import { decode, encode, portableDesign, sanitizeDesign } from './codec.js';
+import { portableDesign, sanitizeDesign } from './codec.js';
 import { createBlock, type Design, evaluate } from './design.js';
 
 const base = (extra: Partial<Design> = {}): Design => ({
@@ -78,7 +78,7 @@ describe('codec', () => {
     const d = base({ loop: 7, passes: 3 });
     d.blocks[0].motion = { radius: { kind: 'wave', shape: 'saw', cycles: 4, depth: 0.2, phase: 0.3 } };
     d.morph = { to: { blocks: [createBlock('pendulum')], turns: 2 }, weight: 0.4 };
-    const back = sanitizeDesign(decode(encode(portableDesign(d))))!;
+    const back = sanitizeDesign(JSON.parse(JSON.stringify(portableDesign(d))))!;
     expect(back.loop).toBe(7);
     expect(back.passes).toBe(3);
     expect(back.blocks[0].motion).toEqual(d.blocks[0].motion);

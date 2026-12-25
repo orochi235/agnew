@@ -4,8 +4,8 @@ import { useMemo, useRef, useState } from 'react';
 import { download, fileStem, presetLabel } from '../files';
 import { PlayButton } from '../PlayButton';
 import { parsePresetFile, presetFile, SAVED_PREFIX, useSavedPresets } from '../saved';
-import { refit, useAgnew, useAgnewView } from '../session';
-import { type LabState, takeOpeningNotice } from '../state';
+import { refit, setNote, useAgnew, useAgnewView, useNote } from '../session';
+import type { LabState } from '../state';
 
 /** The dropdown's value while the state matches no preset. */
 const CUSTOM = 'custom';
@@ -17,7 +17,7 @@ export function PresetPanel() {
   const { enter: present } = usePresentation();
   const saved = useSavedPresets();
   const [name, setName] = useState(() => (state.preset.startsWith(SAVED_PREFIX) ? presetLabel(state.preset) : ''));
-  const [note, setNote] = useState(takeOpeningNotice);
+  const note = useNote();
   const fileRef = useRef<HTMLInputElement>(null);
 
   const replace = (next: LabState) => setState(next);

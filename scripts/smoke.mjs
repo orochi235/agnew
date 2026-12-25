@@ -12,8 +12,9 @@
 import { readFileSync, statSync, writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import { chromium } from 'playwright-core';
-import { decode, encode, PRESETS, portableDesign } from '../packages/agnew/dist/index.js';
+import { PRESETS, portableDesign } from '../packages/agnew/dist/index.js';
 import { DEFAULT_VIEW } from '../packages/agnew/dist/three/index.js';
+import { labHash, stateIn } from './link.mjs';
 
 const { values } = parseArgs({
   options: { url: { type: 'string', default: 'http://localhost:5190' }, only: { type: 'string', multiple: true } },
@@ -190,7 +191,7 @@ step('restores state from the URL', async () => {
 
 step('turns the camera from the Elevation slider, and a drag writes the angle back', async () => {
   const angle = async () => {
-    const v = decode((await hash()).slice('#s='.length)).view;
+    const v = stateIn(await hash()).view;
     return { azimuth: v.azimuth, elevation: v.elevation };
   };
   await autoRotateOff();
@@ -222,11 +223,11 @@ step('frames a shape, aims from a camera preset, and flies with the keyboard', a
   await shape.selectOption('banner');
   await page.waitForTimeout(800);
   if (!(await page.locator('.ag-shape').isVisible())) fail('no outline for the banner shape');
-  const v = decode((await hash()).slice('#s='.length)).view;
+  const v = stateIn(await hash()).view;
   if (v.shape !== 'banner' || v.fit !== 'tight' || v.stretch || v.ratioW !== 8) fail(`picking a shape left ${JSON.stringify(v)}`);
   await page.getByRole('button', { name: 'Raking' }).click();
   await page.waitForTimeout(800);
-  if (decode((await hash()).slice('#s='.length)).view.elevation !== 35) fail('Raking preset did not set the angle');
+  if (stateIn(await hash()).view.elevation !== 35) fail('Raking preset did not set the angle');
   await page.locator('.ag-canvas').click(PICTURE_SPOT);
   const before = await page.screenshot({ clip: await frameBox() });
   await page.keyboard.down('KeyW');
@@ -242,7 +243,7 @@ step('frames a shape, aims from a camera preset, and flies with the keyboard', a
 /** Load a design and view straight from the URL, with nothing carried over. */
 async function open(preset, design, view) {
   await page.goto('about:blank');
-  await page.goto(`${values.url}/#s=${encode({ preset, design, view })}`);
+  await page.goto(`${values.url}/${labHash({ preset, design, view })}`);
 }
 
 step('draws GPU lines that match the CPU ones, for every preset and a morph', async () => {
@@ -288,7 +289,7 @@ step('pauses, scrubs, and stops auto-rotating once the view is grabbed', async (
   const design = portableDesign(PRESETS.find((x) => x.name === 'Gear train').design());
   const view = { ...DEFAULT_VIEW, autoRotate: 'orbit', layers: { curve: true, trace: true, mechanism: true } };
   await page.goto('about:blank');
-  await page.goto(`${values.url}/#s=${encode({ preset: 'Gear train', design, view })}`);
+  await page.goto(`${values.url}/${labHash({ preset: 'Gear train', design, view })}`);
   await page.waitForTimeout(1500);
   const canvas = page.locator('.ag-canvas');
 
@@ -320,7 +321,7 @@ step('pauses, scrubs, and stops auto-rotating once the view is grabbed', async (
   await page.mouse.move(box.x + box.width / 2 + 80, box.y + box.height / 2 + 20, { steps: 5 });
   await page.mouse.up();
   await page.waitForTimeout(400);
-  if (decode((await hash()).slice('#s='.length)).view.autoRotate !== 'off') fail('grabbing the view left auto-rotate on');
+  if (stateIn(await hash()).view.autoRotate !== 'off') fail('grabbing the view left auto-rotate on');
 });
 
 step('saves a preset in the browser, keeps it across reloads, and deletes it', async () => {

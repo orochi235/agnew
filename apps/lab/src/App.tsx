@@ -1,6 +1,5 @@
 import { Lab } from '@weasel-js/labkit';
 import { agnewInstrument } from './instrument';
-import { startsPresenting } from './present';
 
 const INSTRUMENTS = [agnewInstrument];
 
@@ -14,7 +13,6 @@ export function App() {
       instruments={INSTRUMENTS}
       title="agnewgraph (rip ted)"
       mode="dark"
-      present={startsPresenting(location.search)}
       transport={false}
       addTrial={false}
       zoom={false}

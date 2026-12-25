@@ -1,4 +1,4 @@
-import { AUTO, type Design, decode, encode, PRESETS, portableDesign, sanitizeDesign } from 'agnew';
+import { AUTO, type Design, portableDesign, sanitizeDesign } from 'agnew';
 import { autoRotateFrom, COLOR_FILTERS, DEFAULT_VIEW, FIT_MODES, SHAPE_NAMES, STYLES, type ViewSettings } from 'agnew/three';
 
 export interface LabState {
@@ -7,25 +7,9 @@ export interface LabState {
   view: ViewSettings;
 }
 
-/** What opening the URL's state left out, for the lab to say once; empty when nothing was. */
-let openingNotice = '';
-
-export function takeOpeningNotice(): string {
-  const n = openingNotice;
-  openingNotice = '';
-  return n;
-}
-
 /** A sentence telling the person what loading `source` left out, or empty. */
 export function droppedNotice(source: string, dropped: readonly string[]): string {
   return dropped.length > 0 ? `Left out of ${source}, which this agnew can’t read: ${dropped.join(', ')}.` : '';
-}
-
-export function initialState(): LabState {
-  const fromHash = readHash();
-  if (fromHash) return fromHash;
-  const p = PRESETS[0];
-  return { preset: p.name, design: p.design(), view: DEFAULT_VIEW };
 }
 
 /** The lab state as plain JSON: what the URL, saved presets and files hold. */
@@ -41,27 +25,6 @@ export function restore(raw: unknown, dropped: string[] = []): LabState | null {
   const design = sanitizeDesign(r.design, dropped);
   if (!design) return null;
   return { preset: typeof r.preset === 'string' ? r.preset : '', design, view: sanitizeView(r.view) };
-}
-
-/** The whole lab as a URL hash, so any state is a link. */
-export function writeHash(s: LabState): void {
-  history.replaceState(null, '', `#s=${encode(snapshot(s))}`);
-}
-
-function readHash(): LabState | null {
-  const m = location.hash.match(/^#s=([A-Za-z0-9_-]+)$/);
-  if (!m) return null;
-  const dropped: string[] = [];
-  let state: LabState | null = null;
-  try {
-    state = restore(decode(m[1]), dropped);
-  } catch {
-    state = null;
-  }
-  openingNotice = state
-    ? droppedNotice('this link', dropped)
-    : `This link’s design couldn’t be read${dropped.length > 0 ? ` (${dropped.join(', ')})` : ''}, so the lab opened on a preset.`;
-  return state;
 }
 
 /** View settings that may be `'auto'`. */

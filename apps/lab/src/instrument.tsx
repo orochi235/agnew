@@ -1,11 +1,11 @@
 import { defineInstrument } from '@weasel-js/labkit';
+import { initialState } from './link';
 import { CurvePanel } from './panels/CurvePanel';
 import { ExportPanel } from './panels/ExportPanel';
 import { LookPanel } from './panels/LookPanel';
 import { PresetPanel } from './panels/PresetPanel';
 import { Picture } from './Picture';
 import { type AgnewState, bindEdits, EDIT } from './session';
-import { initialState } from './state';
 
 /** One curve and its view. Its state opens on the URL hash, which the picture
  *  keeps up to date, so the lab persists nothing of its own. */

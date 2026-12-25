@@ -19,19 +19,6 @@ Owner tags, after the priority:
 
 - **Not registered with alpo.** Closes when it is.
 
-## Use labkit's hash links and bare view
-
-weasel's labkit has `@weasel-js/labkit/link` and `bareOf` since 2.1.0 (2026-12-13).
-- `packLink`/`unpackLink`/`useHashLink` keep a lab's state in the URL hash. They're versioned: a link
-  from a newer version is refused with a report of what was dropped, and an older one goes through
-  `migrate`. The codec is JSON or a binary one you supply. Writing the hash never creates undo steps.
-- `bareOf` reads `?bare`, `?bare=still[=<ms>]` and `bg` (3, 4, 6 or 8 hex digits), beside labkit's
-  `still` and `present`.
-
-Old links with no version prefix read as version 0 and go through `migrate`, so existing shared links
-can keep working. Drop this repo's own copy: `apps/lab/src/state.ts` and the encode/decode in `packages/agnew/src/codec.ts`. Its v1/v2 design versions map onto `migrate`. Closes when the
-lab uses labkit's.
-
 ## Describe params as weasel's `ParamShape`
 
 weasel has a plain-JSON param description since 2.1.0 (2026-12-13).

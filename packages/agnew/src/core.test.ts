@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { arcLengths, indexAtLength } from './arclength.js';
-import { decode, encode, MAX_BLOCKS, portableDesign, sanitizeDesign } from './codec.js';
+import { MAX_BLOCKS, portableDesign, sanitizeDesign } from './codec.js';
 import { createBlock, type Design, evaluate, evaluateAt, MAX_SAMPLES, sampleCount } from './design.js';
 import { parallelTransport } from './frames.js';
 import { PRESETS } from './presets.js';
@@ -109,11 +109,9 @@ describe('presets', () => {
 });
 
 describe('codec', () => {
-  it('round-trips a design through a URL-safe string', () => {
+  it('round-trips a design through JSON', () => {
     const d = PRESETS[2].design();
-    const text = encode(portableDesign(d));
-    expect(text).toMatch(/^[A-Za-z0-9_-]+$/);
-    const back = sanitizeDesign(decode(text))!;
+    const back = sanitizeDesign(JSON.parse(JSON.stringify(portableDesign(d))))!;
     expect(back.blocks.map((b) => [b.kind, b.params])).toEqual(d.blocks.map((b) => [b.kind, b.params]));
     expect(back.turns).toBe(d.turns);
   });
@@ -163,7 +161,7 @@ describe('codec', () => {
   it('drops nothing from a design it wrote itself', () => {
     for (const p of PRESETS) {
       const dropped: string[] = [];
-      sanitizeDesign(decode(encode(portableDesign(p.design()))), dropped);
+      sanitizeDesign(JSON.parse(JSON.stringify(portableDesign(p.design()))), dropped);
       expect(dropped, p.name).toEqual([]);
     }
   });

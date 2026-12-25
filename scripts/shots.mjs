@@ -8,8 +8,9 @@ import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { chromium } from 'playwright-core';
-import { encode, PRESETS, portableDesign } from '../packages/agnew/dist/index.js';
+import { PRESETS, portableDesign } from '../packages/agnew/dist/index.js';
 import { DEFAULT_VIEW, STYLE_DEFAULTS, STYLES } from '../packages/agnew/dist/three/index.js';
+import { labHash } from './link.mjs';
 
 const { values } = parseArgs({
   options: {
@@ -61,9 +62,9 @@ page.on('console', (m) => m.type() === 'error' && !m.text().includes('favicon') 
 let i = 0;
 for (const s of selected) {
   i += 1;
-  const hash = encode({ preset: s.preset.name, design: portableDesign(s.preset.design()), view: s.view });
+  const hash = labHash({ preset: s.preset.name, design: portableDesign(s.preset.design()), view: s.view });
   await page.goto('about:blank');
-  await page.goto(`${values.url}/#s=${hash}`);
+  await page.goto(`${values.url}/${hash}`);
   await page.waitForSelector('.ag-canvas');
   await page.waitForTimeout(s.wait ?? 1500);
   const file = join(values.out, `${s.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.png`);

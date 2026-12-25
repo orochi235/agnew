@@ -1,6 +1,6 @@
 import { useTrialId, useTrialState } from '@weasel-js/labkit';
 import type { AgnewView } from 'agnew/three';
-import { type RefObject, useCallback, useRef } from 'react';
+import { type RefObject, useCallback, useRef, useSyncExternalStore } from 'react';
 import type { LabState } from './state';
 
 /** A trial's state: the lab state the URL holds. Every change to it is an
@@ -56,6 +56,22 @@ export function useAgnewView(): RefObject<AgnewView | null> {
   }
   return ref;
 }
+
+let note = '';
+const noteListeners = new Set<() => void>();
+const onNote = (listener: () => void) => {
+  noteListeners.add(listener);
+  return () => void noteListeners.delete(listener);
+};
+
+/** Puts a sentence under the preset picker, in place of the last one; '' clears it. */
+export function setNote(text: string) {
+  note = text;
+  for (const listener of noteListeners) listener();
+}
+
+/** The sentence `setNote` left, whichever part of the lab said it. */
+export const useNote = (): string => useSyncExternalStore(onNote, () => note);
 
 /** Fit once the layout a state change causes has settled. */
 export function refit(view: RefObject<AgnewView | null>) {

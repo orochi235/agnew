@@ -16,7 +16,7 @@ export {
 export { waveAt } from '@msb235/blits';
 export { type Animator, animate, moves } from './animate.js';
 export { arcLengths, indexAtLength } from './arclength.js';
-export { decode, encode, MAX_BLOCKS, portableDesign, sanitizeDesign } from './codec.js';
+export { MAX_BLOCKS, portableDesign, sanitizeDesign } from './codec.js';
 export {
   type Block,
   type Curve,

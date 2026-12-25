@@ -11,8 +11,9 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { chromium } from 'playwright-core';
-import { createBlock, encode, portableDesign, presetByName } from '../packages/agnew/dist/index.js';
+import { createBlock, portableDesign, presetByName } from '../packages/agnew/dist/index.js';
 import { DEFAULT_VIEW, SHAPES, STYLE_DEFAULTS } from '../packages/agnew/dist/three/index.js';
+import { labHash } from './link.mjs';
 
 const SHAPE_RATIOS = Object.fromEntries(Object.entries(SHAPES).map(([k, v]) => [k, v.ratio ?? [1, 1]]));
 
@@ -173,14 +174,14 @@ for (const shape of SIZES) {
     i += 1;
     const [ratioW, ratioH] = SHAPE_RATIOS[shape.name];
     const view = { ...b.look.view, shape: shape.name, ratioW, ratioH, stretch: true };
-    const hash = encode({ preset: '', design: portableDesign(b.look.design), view });
+    const hash = labHash({ preset: '', design: portableDesign(b.look.design), view });
     await page.goto('about:blank');
-    await page.goto(`${values.url}/?bare#s=${hash}`);
+    await page.goto(`${values.url}/?bare${hash}`);
     await page.waitForSelector('.ag-canvas');
     await page.waitForTimeout(2000);
     const file = join(values.out, `${b.name}.png`);
     await page.locator('.ag-canvas').screenshot({ path: file });
-    links.push(`${b.name}\t#s=${hash}`);
+    links.push(`${b.name}\t${hash}`);
     console.log(`${String(i).padStart(2)}/${selected.length} ${file}`);
     console.log(`onto: progress ${i}/${selected.length}`);
   }

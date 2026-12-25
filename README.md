@@ -119,9 +119,9 @@ The lab puts both in a bar over the canvas (Space toggles play), and grabbing
 the view turns **Orbit** off so a chosen angle stays put. The modes that turn the
 curve rather than the camera (spin, tumble, and fling) keep going.
 
-`?bare` opens the lab presenting: the picture alone, for embedding. labkit's own
-`?present` does the same, and the lab's **Present** button presents in place
-until Escape.
+`?bare` opens the lab presenting: the picture alone, for embedding. labkit reads
+it, and `?present` does the same; the lab's **Present** button presents in place until
+Escape.
 
 The lab saves presets (design plus look) by name in the browser, where they
 join the preset dropdown, or as `.agnew.json` files to keep or share.
