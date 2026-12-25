@@ -25,7 +25,7 @@ const { values } = parseArgs({
 });
 
 /** Rect sizes in CSS pixels; device scale 2 doubles them. */
-const SHAPES = [
+const SIZES = [
   { name: 'topbar', width: 3000, height: 100 },
   { name: 'banner', width: 1920, height: 240 },
   { name: 'header', width: 1600, height: 400 },
@@ -149,7 +149,7 @@ const LOOKS = [
   },
 ];
 
-const banners = SHAPES.flatMap((shape) =>
+const banners = SIZES.flatMap((shape) =>
   LOOKS.filter((look) => !look.shapes || look.shapes.includes(shape.name)).map((look) => ({
     name: `${shape.name}/${look.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`,
     shape,
@@ -162,7 +162,7 @@ const browser = await chromium.launch({ channel: 'chrome', headless: true, args:
 const errors = [];
 const links = [];
 let i = 0;
-for (const shape of SHAPES) {
+for (const shape of SIZES) {
   const mine = selected.filter((b) => b.shape === shape);
   if (!mine.length) continue;
   mkdirSync(join(values.out, shape.name), { recursive: true });
