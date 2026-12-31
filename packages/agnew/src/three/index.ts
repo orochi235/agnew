@@ -7,6 +7,7 @@ export {
   type AgnewView,
   createAgnewView,
   DEFAULT_VIEW,
+  PINNED_VIEW,
   type RecordOptions,
   STYLE_DEFAULTS,
   STYLE_KIND,

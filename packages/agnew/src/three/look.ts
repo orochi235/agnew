@@ -3,7 +3,7 @@ import { AUTO } from '../params.js';
 import { autoBloom, autoLineOpacity, autoLineWidth, coverage } from './auto.js';
 import { neonExposure } from './build.js';
 import type { Box } from './framing.js';
-import type { ViewSettings } from './settings.js';
+import { type AutoSetting, PINNED_VIEW, type ViewSettings } from './settings.js';
 
 /** Line width, opacity and bloom for `curve` in `frame`, with any `'auto'` worked out. */
 export function resolveLook(
@@ -25,8 +25,7 @@ export function resolveLook(
 
 /** Whether anything in the settings or the design is worked out from the frame. */
 export function usesAuto(s: ViewSettings, design: Design | null): boolean {
-  if (s.lineWidth === AUTO || s.lineOpacity === AUTO || s.bloom === AUTO) return true;
-  if (s.azimuth === AUTO || s.elevation === AUTO) return true;
+  if ((Object.keys(PINNED_VIEW) as AutoSetting[]).some((key) => s[key] === AUTO)) return true;
   return !!design?.blocks.some((b) => Object.values(b.params).includes(AUTO));
 }
 

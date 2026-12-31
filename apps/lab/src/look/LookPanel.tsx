@@ -1,6 +1,6 @@
 import { ControlPanel, isAuto, withConfigValueAt } from '@weasel-js/labkit';
 import { AUTO } from 'agnew';
-import { cameraPresetsFor, frameAspect, type Shape, SHAPES, STYLE_DEFAULTS, type Style, type ViewSettings } from 'agnew/three';
+import { cameraPresetsFor, frameAspect, PINNED_VIEW, type Shape, SHAPES, STYLE_DEFAULTS, type Style, type ViewSettings } from 'agnew/three';
 import { refit, useAgnew, useAgnewView } from '../session';
 import { viewSchema } from './viewSchema';
 
@@ -21,9 +21,6 @@ function withNumbers<T extends Record<string, unknown>>(config: T, fill: (key: s
 }
 
 const round = (v: number) => Math.round(v * 100) / 100;
-
-/** What an auto view setting pins to when the view has no number for it yet. */
-const DEFAULT_PINNED = { lineWidth: 1.6, lineOpacity: 0.55, bloom: 0.9, azimuth: 19, elevation: 15 };
 
 /** How the curve is drawn and framed. */
 export function LookPanel() {
@@ -56,7 +53,7 @@ export function LookPanel() {
         config={
           withNumbers(state.view as never, (k) => {
             const v = viewRef.current?.resolved()[k as 'bloom'];
-            return v === undefined ? (DEFAULT_PINNED as Record<string, number>)[k] : round(v);
+            return v === undefined ? (PINNED_VIEW as Record<string, number>)[k] : round(v);
           }) as never
         }
         setConfig={setView}

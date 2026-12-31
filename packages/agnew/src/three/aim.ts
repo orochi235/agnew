@@ -1,7 +1,7 @@
 import type { Curve } from '../design.js';
 import { AUTO } from '../params.js';
 import { bestAngle, type Box } from './framing.js';
-import type { ViewSettings } from './settings.js';
+import { PINNED_VIEW, type ViewSettings } from './settings.js';
 
 type Scale = { x: number; y: number; z: number };
 type Angle = { azimuth: number; elevation: number };
@@ -20,7 +20,7 @@ export function stretchedCurve(c: Curve, k: Scale): Curve {
 
 /** The camera angle that lets `curve`, stretched by `k`, fill `frame` most. */
 export function bestAngleFor(curve: Curve | null, k: Scale, frame: Box): Angle {
-  if (!curve) return { azimuth: 19, elevation: 15 };
+  if (!curve) return { azimuth: PINNED_VIEW.azimuth, elevation: PINNED_VIEW.elevation };
   return bestAngle(stretchedCurve(curve, k).positions, curve.count, frame.width / frame.height);
 }
 
