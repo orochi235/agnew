@@ -1,6 +1,6 @@
 import { blockKind, type EvalContext } from './blocks.js';
 import { AUTO, type Auto, defaultParams, type ParamValues } from './params.js';
-import type { Motion } from './motion.js';
+import { DEFAULT_LOOP, type Motion } from './motion.js';
 import type { Vec3 } from './vec.js';
 
 export interface Block {
@@ -49,6 +49,16 @@ export function createBlock(kind: string, params: ParamValues = {}): Block {
   const k = blockKind(kind);
   return { id: newBlockId(), kind, enabled: true, params: { ...defaultParams(k.params), ...params } };
 }
+
+/** A fresh design from its blocks' kinds and params, with one pen pass over a default loop. */
+export const createDesign = (turns: number, samples: number | Auto, blocks: readonly [string, ParamValues][]): Design => ({
+  version: 2,
+  loop: DEFAULT_LOOP,
+  passes: 1,
+  turns,
+  samples,
+  blocks: blocks.map(([kind, params]) => createBlock(kind, params)),
+});
 
 /** A block's params with anything missing (an older saved design) filled from
  *  the kind's defaults, and any `'auto'` worked out from `context`. */
@@ -121,13 +131,14 @@ export function sampleCount(design: Design, context: EvalContext = {}): number {
 
 /** The design `morph` blends toward, as a design of its own. */
 export function morphTarget(design: Design): Design | null {
-  const m = design.morph;
-  if (!m) return null;
-  return { version: 2, blocks: m.to.blocks, turns: m.to.turns, samples: design.samples, loop: design.loop, passes: design.passes };
+  const { morph, ...own } = design;
+  return morph ? { ...own, blocks: morph.to.blocks, turns: morph.to.turns } : null;
 }
 
+export const clampWeight = (weight: number): number => Math.min(1, Math.max(0, weight));
+
 /** How far a morph has gone, 0–1: 0 when there is none. */
-export const morphWeight = (design: Design): number => Math.min(1, Math.max(0, design.morph?.weight ?? 0));
+export const morphWeight = (design: Design): number => clampWeight(design.morph?.weight ?? 0);
 
 function trace(design: Design, count: number, context: EvalContext): Float32Array {
   const steps = compile(design, context);

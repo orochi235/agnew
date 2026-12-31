@@ -11,8 +11,8 @@ const weightSchema = resolveConfigSchema(
   f.schema({
     weight: f
       .number(0.5)
-      .range(0, 1)
-      .step(0.01)
+      .range(WEIGHT_RANGE.min, WEIGHT_RANGE.max)
+      .step(WEIGHT_RANGE.step)
       .label('Morph')
       .describe('0 draws this curve, 1 the other, and between blends them point by point.'),
   }),
