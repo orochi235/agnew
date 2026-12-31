@@ -22,6 +22,9 @@ function withNumbers<T extends Record<string, unknown>>(config: T, fill: (key: s
 
 const round = (v: number) => Math.round(v * 100) / 100;
 
+/** Turned to the angle that fills the frame most, close in, and held there. */
+const FILL_FRAME = { fit: 'tight', autoRotate: 'off', azimuth: AUTO, elevation: AUTO } satisfies Partial<ViewSettings>;
+
 /** How the curve is drawn and framed. */
 export function LookPanel() {
   const { state, setState } = useAgnew();
@@ -36,7 +39,7 @@ export function LookPanel() {
       if (named) view = { ...view, ratioW: named[0], ratioH: named[1] };
       if ((path === 'ratioW' || path === 'ratioH') && SHAPES[view.shape].ratio) view = { ...view, shape: 'custom' };
       if ((path === 'shape' && value !== 'free') || path === 'ratioW' || path === 'ratioH') {
-        view = { ...view, fit: 'tight', autoRotate: 'off', azimuth: AUTO, elevation: AUTO };
+        view = { ...view, ...FILL_FRAME };
       }
       return { ...s, view };
     });
@@ -64,9 +67,7 @@ export function LookPanel() {
         <button
           className="ag-btn"
           type="button"
-          onClick={() =>
-            setState((s) => ({ ...s, view: { ...s.view, fit: 'tight', autoRotate: 'off', azimuth: AUTO, elevation: AUTO } }))
-          }
+          onClick={() => setState((s) => ({ ...s, view: { ...s.view, ...FILL_FRAME } }))}
         >
           Fill frame
         </button>
