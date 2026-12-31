@@ -4,7 +4,15 @@ import type { FitMode, Shape } from './framing.js';
 import type { AutoRotate } from './rotation.js';
 
 export type Style = 'neon' | 'tube' | 'ink' | 'ribbon';
-export const STYLES: readonly Style[] = ['neon', 'tube', 'ink', 'ribbon'];
+
+/** Whether a style draws the curve as lines or sweeps a lit mesh along it. */
+export const STYLE_KIND: Readonly<Record<Style, 'line' | 'mesh'>> = {
+  neon: 'line',
+  tube: 'mesh',
+  ink: 'line',
+  ribbon: 'mesh',
+};
+export const STYLES = Object.keys(STYLE_KIND) as readonly Style[];
 
 export interface ViewSettings {
   style: Style;

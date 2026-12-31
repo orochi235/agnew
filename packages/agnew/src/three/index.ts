@@ -9,6 +9,7 @@ export {
   DEFAULT_VIEW,
   type RecordOptions,
   STYLE_DEFAULTS,
+  STYLE_KIND,
   STYLES,
   type Style,
   type ViewClock,

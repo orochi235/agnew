@@ -1,7 +1,8 @@
 import { f, resolveConfigSchema } from '@weasel-js/labkit';
-import { AUTO_ROTATE_LABELS, AUTO_ROTATES, COLOR_FILTERS, FIT_MODES, PALETTES, SHAPE_NAMES, SHAPES, STYLES, type Style } from 'agnew/three';
+import { AUTO_ROTATE_LABELS, AUTO_ROTATES, COLOR_FILTERS, FIT_MODES, PALETTES, SHAPE_NAMES, SHAPES, STYLE_KIND, STYLES, type Style } from 'agnew/three';
 
-const isStyle = (...styles: Style[]) => (c: Record<string, unknown>) => styles.includes(c.style as Style);
+const isStyle = (style: Style) => (c: Record<string, unknown>) => c.style === style;
+const drawsLines = (c: Record<string, unknown>) => STYLE_KIND[c.style as Style] === 'line';
 
 export const viewSchema = resolveConfigSchema(
   f.schema({
@@ -9,8 +10,8 @@ export const viewSchema = resolveConfigSchema(
     palette: f.enum('aurora', Object.keys(PALETTES)).label('Palette'),
     background: f.color('#05060a').label('Background'),
     bloom: f.number(0.9).range(0, 3).step(0.05).label('Bloom').auto(),
-    lineWidth: f.number(1.6).range(0.5, 6).step(0.1).label('Line width').suffix('px').auto().showIf(isStyle('neon', 'ink')),
-    lineOpacity: f.number(0.55).range(0.02, 1).step(0.01).label('Line opacity').auto().showIf(isStyle('neon', 'ink')),
+    lineWidth: f.number(1.6).range(0.5, 6).step(0.1).label('Line width').suffix('px').auto().showIf(drawsLines),
+    lineOpacity: f.number(0.55).range(0.02, 1).step(0.01).label('Line opacity').auto().showIf(drawsLines),
     tubeRadius: f.number(0.012).range(0.002, 0.06).step(0.001).label('Tube radius').showIf(isStyle('tube')),
     ribbonWidth: f.number(0.035).range(0.005, 0.15).step(0.001).label('Ribbon width').showIf(isStyle('ribbon')),
     ribbonTwist: f.number(40).range(0, 400).step(1).label('Ribbon twists').showIf(isStyle('ribbon')),

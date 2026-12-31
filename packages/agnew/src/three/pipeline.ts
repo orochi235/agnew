@@ -20,7 +20,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { COLOR_SHADER, filterIndex } from './color.js';
 import type { Box } from './framing.js';
 import { paletteStops } from './palette.js';
-import type { ViewSettings } from './settings.js';
+import { STYLE_KIND, type ViewSettings } from './settings.js';
 
 /** The renderer, the passes it draws through, and the scene's lighting. */
 export interface Pipeline {
@@ -94,7 +94,7 @@ export function paintSettings(
   const bg = new Color(s.background);
   scene.background = bg;
   scene.fog = s.style === 'ink' ? new Fog(bg, 1, 10) : null;
-  const meshStyle = s.style === 'tube' || s.style === 'ribbon';
+  const meshStyle = STYLE_KIND[s.style] === 'mesh';
   scene.environment = meshStyle ? p.envMap : null;
   p.key.visible = meshStyle;
   p.bloom.strength = bloomStrength;

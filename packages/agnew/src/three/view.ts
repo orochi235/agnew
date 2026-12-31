@@ -20,7 +20,7 @@ import { DEFAULT_VIEW, numberOr, type ViewSettings } from './settings.js';
 export type { AgnewView } from './api.js';
 export type { ViewClock } from './clock.js';
 export type { RecordOptions } from './export.js';
-export { DEFAULT_VIEW, STYLE_DEFAULTS, STYLES, type Style, type ViewSettings } from './settings.js';
+export { DEFAULT_VIEW, STYLE_DEFAULTS, STYLE_KIND, STYLES, type Style, type ViewSettings } from './settings.js';
 
 export function createAgnewView(
   canvas: HTMLCanvasElement,
