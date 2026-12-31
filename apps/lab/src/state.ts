@@ -1,5 +1,5 @@
 import { AUTO, type Design, portableDesign, sanitizeDesign } from 'agnew';
-import { autoRotateFrom, COLOR_FILTERS, DEFAULT_VIEW, FIT_MODES, SHAPE_NAMES, STYLES, type ViewSettings } from 'agnew/three';
+import { autoRotateFrom, COLOR_FILTERS, DEFAULT_VIEW, FIT_MODES, PINNED_VIEW, SHAPE_NAMES, STYLES, type ViewSettings } from 'agnew/three';
 
 export interface LabState {
   preset: string;
@@ -27,9 +27,6 @@ export function restore(raw: unknown, dropped: string[] = []): LabState | null {
   return { preset: typeof r.preset === 'string' ? r.preset : '', design, view: sanitizeView(r.view) };
 }
 
-/** View settings that may be `'auto'`. */
-const AUTO_VIEW_KEYS: readonly (keyof ViewSettings)[] = ['lineWidth', 'lineOpacity', 'bloom', 'azimuth', 'elevation'];
-
 function sanitizeView(v: unknown): ViewSettings {
   const out: ViewSettings = { ...DEFAULT_VIEW, layers: { ...DEFAULT_VIEW.layers } };
   if (typeof v !== 'object' || v === null) return out;
@@ -44,7 +41,7 @@ function sanitizeView(v: unknown): ViewSettings {
           if (typeof b === 'boolean') out.layers[l] = b;
         }
       }
-    } else if (AUTO_VIEW_KEYS.includes(key) ? got === AUTO || (typeof got === 'number' && Number.isFinite(got)) : typeof got === typeof def) {
+    } else if (key in PINNED_VIEW ? got === AUTO || (typeof got === 'number' && Number.isFinite(got)) : typeof got === typeof def) {
       (out as unknown as Record<string, unknown>)[key] = got;
     }
   }

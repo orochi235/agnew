@@ -81,3 +81,41 @@ export function patchAt(
   }
   return [Number.NaN, Number.NaN, Number.NaN];
 }
+
+/** `bend`, `torusAt`, and `patchAt` in GLSL. A point the patch does not cover sets `agGap`. */
+export const TORUS_GLSL = /* glsl */ `vec3 agBend(float theta, float rho, float unroll) {
+  float k = 1.0 - unroll;
+  if (k < 1e-6) return vec3(rho * theta, 0.0, 0.0);
+  float turn = k * theta;
+  return vec3(rho * sin(turn) / k, rho * (1.0 - cos(turn)) / k, turn);
+}
+vec3 agTorusAt(float R, float r, float u, float v, float unrollU, float unrollV) {
+  vec3 major = agBend(u + AG_PI / 2.0, R, unrollU);
+  float outX = sin(major.z);
+  float outY = -cos(major.z);
+  vec3 tube = agBend(v + AG_PI / 2.0, r, unrollV);
+  return vec3(major.x + outX * tube.x, -R + major.y + outY * tube.x, -r + tube.y);
+}
+vec3 agPatchAt(vec3 p, float R, float r, float u0, float v0, float u1, float v1, float turn, float aspect) {
+  float rho = length(p.xy) - R;
+  float u = agAtan(p.y, p.x);
+  float v = agAtan(p.z, rho);
+  float height = length(vec2(rho, p.z)) - r;
+  float hu = abs(u1 - u0) / 2.0;
+  float hv = abs(v1 - v0) / 2.0;
+  float c = cos(turn), s = sin(turn);
+  float du = u - (u0 + u1) / 2.0;
+  float dv = v - (v0 + v1) / 2.0;
+  for (int i = -2; i <= 2; i++) {
+    for (int j = -2; j <= 2; j++) {
+      float x = du + float(i) * AG_TAU;
+      float y = dv + float(j) * AG_TAU;
+      float a = c * x + s * y;
+      float b = -s * x + c * y;
+      if (abs(a) <= hu && abs(b) <= hv) return vec3(aspect * a / (2.0 * hu), b / (2.0 * hv), height);
+    }
+  }
+  agGap = true;
+  return vec3(0.0);
+}
+`;

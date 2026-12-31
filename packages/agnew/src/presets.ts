@@ -1,6 +1,4 @@
-import { createBlock, type Design } from './design.js';
-import { DEFAULT_LOOP } from './motion.js';
-import type { ParamValues } from './params.js';
+import { createDesign, type Design } from './design.js';
 
 export interface Preset {
   name: string;
@@ -9,31 +7,22 @@ export interface Preset {
   design: () => Design;
 }
 
-const design = (turns: number, samples: number, blocks: [string, ParamValues][]): Design => ({
-  version: 2,
-  loop: DEFAULT_LOOP,
-  passes: 1,
-  turns,
-  samples,
-  blocks: blocks.map(([kind, params]) => createBlock(kind, params)),
-});
-
 export const PRESETS: readonly Preset[] = [
   {
     name: 'Torus knot',
     family: 'torus',
-    design: () => design(1, 8000, [['torusKnot', { p: 7, q: 17, R: 0.7, r: 0.3 }]]),
+    design: () => createDesign(1, 8000, [['torusKnot', { p: 7, q: 17, R: 0.7, r: 0.3 }]]),
   },
   {
     name: 'Woven band',
     family: 'torus',
-    design: () => design(1, 16000, [['torusKnot', { p: 5, q: 72, R: 0.75, r: 0.16 }]]),
+    design: () => createDesign(1, 16000, [['torusKnot', { p: 5, q: 72, R: 0.75, r: 0.16 }]]),
   },
   {
     name: 'Harmonograph',
     family: 'harmonograph',
     design: () =>
-      design(20, 50000, [
+      createDesign(20, 50000, [
         ['pendulum', { axis: 'x', amplitude: 0.75, freq: 2, phase: 0, damping: 0.02 }],
         ['pendulum', { axis: 'y', amplitude: 0.75, freq: 3.02, phase: 90, damping: 0.02 }],
         ['pendulum', { axis: 'z', amplitude: 0.5, freq: 4.03, phase: 30, damping: 0.02 }],
@@ -44,7 +33,7 @@ export const PRESETS: readonly Preset[] = [
     name: 'Lissajous cage',
     family: 'harmonograph',
     design: () =>
-      design(1, 6000, [
+      createDesign(1, 6000, [
         ['pendulum', { axis: 'x', amplitude: 0.8, freq: 3, phase: 90 }],
         ['pendulum', { axis: 'y', amplitude: 0.8, freq: 4, phase: 0 }],
         ['pendulum', { axis: 'z', amplitude: 0.8, freq: 5, phase: 30 }],
@@ -54,7 +43,7 @@ export const PRESETS: readonly Preset[] = [
     name: 'Harmonograph on a torus',
     family: 'combo',
     design: () =>
-      design(12, 40000, [
+      createDesign(12, 40000, [
         ['pendulum', { axis: 'x', amplitude: 0.5, freq: 3.01, phase: 0, damping: 0.02 }],
         ['pendulum', { axis: 'y', amplitude: 1, freq: 5.02, phase: 40, damping: 0.02 }],
         ['wrapTorus', { R: 0.72, r: 0.3, uScale: 1, vScale: 3.14, uDrift: 1, vDrift: 0 }],
@@ -64,7 +53,7 @@ export const PRESETS: readonly Preset[] = [
     name: 'Gear train',
     family: 'epicycles',
     design: () =>
-      design(1, 8000, [
+      createDesign(1, 8000, [
         ['arm', { radius: 0.8, freq: 1 }],
         ['arm', { radius: 0.4, freq: -11, tiltX: 40 }],
         ['arm', { radius: 0.18, freq: 23, tiltX: 85, tiltY: 30 }],
@@ -74,7 +63,7 @@ export const PRESETS: readonly Preset[] = [
     name: 'Precessing gears',
     family: 'epicycles',
     design: () =>
-      design(10, 30000, [
+      createDesign(10, 30000, [
         ['arm', { radius: 0.7, freq: 1 }],
         ['arm', { radius: 0.35, freq: -4.1, tiltX: 30 }],
         ['precess', { axis: 'x', rate: 18 }],
@@ -84,7 +73,7 @@ export const PRESETS: readonly Preset[] = [
     name: 'Globe rosette',
     family: 'sphere',
     design: () =>
-      design(5, 16000, [
+      createDesign(5, 16000, [
         ['arm', { radius: 0.55, freq: 1 }],
         ['arm', { radius: 0.3, freq: -3.2 }],
         ['wrapSphere', { radius: 0.9, wrap: 1.6 }],
@@ -94,7 +83,7 @@ export const PRESETS: readonly Preset[] = [
     name: 'Nautilus',
     family: 'combo',
     design: () =>
-      design(16, 40000, [
+      createDesign(16, 40000, [
         ['torusKnot', { p: 1, q: 9, R: 0.8, r: 0.35 }],
         ['decay', { rate: 0.06 }],
         ['precess', { axis: 'z', rate: 22.5 }],
@@ -104,7 +93,7 @@ export const PRESETS: readonly Preset[] = [
     name: 'Orbiting spirograph',
     family: 'combo',
     design: () =>
-      design(12, 36000, [
+      createDesign(12, 36000, [
         ['arm', { radius: 0.3, freq: 1 }],
         ['arm', { radius: 0.16, freq: -6.02 }],
         ['wrapTorus', { R: 0.72, r: 0.26, uScale: 1, vScale: 5, uDrift: 1 / 12, vDrift: 0 }],

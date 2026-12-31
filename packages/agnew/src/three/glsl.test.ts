@@ -1,12 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { BLOCK_KINDS } from '../blocks.js';
-import { createBlock, type Design } from '../design.js';
+import { createBlock, createDesign, type Design } from '../design.js';
 import { PRESETS } from '../presets.js';
-import { BLOCK_GLSL, curveProgram } from './glsl.js';
+import { curveProgram } from './glsl.js';
 
 describe('curveProgram', () => {
   it('has GLSL for every block kind', () => {
-    for (const k of BLOCK_KINDS) expect(BLOCK_GLSL[k.kind], k.kind).toBeTypeOf('function');
+    for (const k of BLOCK_KINDS) {
+      const { glsl } = curveProgram(createDesign(1, 100, [[k.kind, {}]]));
+      const body = glsl.slice(glsl.indexOf('vec3 p = vec3(0.0);') + 19, glsl.indexOf('return p;'));
+      expect(body, k.kind).toMatch(/\bp [+*]?= /);
+      expect(glsl, k.kind).not.toMatch(/undefined|NaN/);
+    }
   });
 
   it('builds every preset, with a uniform for each number param', () => {

@@ -1,7 +1,8 @@
 import { ControlPanel, f, resolveConfigSchema } from '@weasel-js/labkit';
-import { type Design, PRESETS, presetByName } from 'agnew';
-import { MotionFields } from '../MotionFields';
-import { SAVED_PREFIX, useSavedPresets } from '../saved';
+import type { Design } from 'agnew';
+import { presetFor, presetOptions } from '../presets/options';
+import { useSavedPresets } from '../presets/saved';
+import { MotionFields } from './MotionFields';
 
 const NONE = '';
 const WEIGHT_RANGE = { min: 0, max: 1, step: 0.01 };
@@ -10,8 +11,8 @@ const weightSchema = resolveConfigSchema(
   f.schema({
     weight: f
       .number(0.5)
-      .range(0, 1)
-      .step(0.01)
+      .range(WEIGHT_RANGE.min, WEIGHT_RANGE.max)
+      .step(WEIGHT_RANGE.step)
       .label('Morph')
       .describe('0 draws this curve, 1 the other, and between blends them point by point.'),
   }),
@@ -32,30 +33,24 @@ export function MorphEditor({ design, onChange }: Props) {
       onChange(rest);
       return;
     }
-    const other = value.startsWith(SAVED_PREFIX)
-      ? saved.list.find((p) => SAVED_PREFIX + p.name === value)?.state.design
-      : presetByName(value)?.design();
+    const other = presetFor(value, saved)?.design;
     if (!other) return;
     onChange({
       ...design,
       morph: { ...morph, weight: morph?.weight ?? 0.5, name: value, to: { blocks: other.blocks, turns: other.turns } },
     });
   };
-  const known = morph?.name && (presetByName(morph.name) || saved.list.some((p) => SAVED_PREFIX + p.name === morph.name));
+  const options = presetOptions(saved);
+  const known = options.some((o) => o.value === morph?.name);
 
   return (
     <div className="ag-morph">
       <select value={morph ? (known ? morph.name : 'custom') : NONE} aria-label="Morph toward" onChange={(e) => pick(e.target.value)}>
         <option value={NONE}>No morph</option>
         {morph && !known && <option value="custom">Morph toward its own curve</option>}
-        {PRESETS.map((p) => (
-          <option key={p.name} value={p.name}>
-            Morph toward {p.name}
-          </option>
-        ))}
-        {saved.list.map((p) => (
-          <option key={p.name} value={SAVED_PREFIX + p.name}>
-            Morph toward {p.name} (saved)
+        {options.map((o) => (
+          <option key={o.value} value={o.value}>
+            Morph toward {o.label}
           </option>
         ))}
       </select>

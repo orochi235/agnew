@@ -17,7 +17,7 @@ import { buildRibbon, buildTube, decimate, dropGaps, gapSegments, type SweptGeom
 import type { CurveProgram } from './glsl.js';
 import { curveUniforms, flatEndedLineMaterial } from './lines.js';
 import { gradientColors, paletteStops } from './palette.js';
-import type { ViewSettings } from './settings.js';
+import { STYLE_KIND, type ViewSettings } from './settings.js';
 
 const MAX_MESH_POINTS = 24000;
 /** How far the full curve fades when the trace is drawn over it. */
@@ -41,7 +41,7 @@ export interface Built {
 
 export interface BuildInputs {
   curve: Curve;
-  /** Evaluate the line on the GPU from this program; neon and ink only. */
+  /** Evaluate the line on the GPU from this program; line styles only. */
   program?: CurveProgram;
   settings: ViewSettings;
   lineWidth: number;
@@ -52,7 +52,7 @@ export interface BuildInputs {
 /** The full curve and its trace copy for the settings' style. */
 export function buildCurve(inputs: BuildInputs): { full: Object3D; trace: Object3D; built: Built } {
   const s = inputs.settings;
-  if (s.style === 'neon' || s.style === 'ink') return inputs.program ? buildGpuLines(inputs, inputs.program) : buildLines(inputs);
+  if (STYLE_KIND[s.style] === 'line') return inputs.program ? buildGpuLines(inputs, inputs.program) : buildLines(inputs);
   return buildMesh(inputs);
 }
 

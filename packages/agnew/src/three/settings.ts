@@ -4,7 +4,15 @@ import type { FitMode, Shape } from './framing.js';
 import type { AutoRotate } from './rotation.js';
 
 export type Style = 'neon' | 'tube' | 'ink' | 'ribbon';
-export const STYLES: readonly Style[] = ['neon', 'tube', 'ink', 'ribbon'];
+
+/** Whether a style draws the curve as lines or sweeps a lit mesh along it. */
+export const STYLE_KIND: Readonly<Record<Style, 'line' | 'mesh'>> = {
+  neon: 'line',
+  tube: 'mesh',
+  ink: 'line',
+  ribbon: 'mesh',
+};
+export const STYLES = Object.keys(STYLE_KIND) as readonly Style[];
 
 export interface ViewSettings {
   style: Style;
@@ -58,6 +66,18 @@ export const STYLE_DEFAULTS: Readonly<Record<Style, Partial<ViewSettings>>> = {
   ribbon: { palette: 'ice', background: '#0c0a14', bloom: AUTO },
 };
 
+/** The settings that may be `'auto'`. */
+export type AutoSetting = { [K in keyof ViewSettings]-?: number | Auto extends ViewSettings[K] ? K : never }[keyof ViewSettings];
+
+/** The number each `'auto'` setting falls back to while nothing has been worked out for it. */
+export const PINNED_VIEW: Readonly<Record<AutoSetting, number>> = {
+  lineWidth: 1.6,
+  lineOpacity: 0.55,
+  bloom: 0.9,
+  azimuth: 19,
+  elevation: 15,
+};
+
 export const DEFAULT_VIEW: ViewSettings = {
   style: 'neon',
   palette: 'aurora',
@@ -72,8 +92,8 @@ export const DEFAULT_VIEW: ViewSettings = {
   gpu: true,
   autoRotate: 'orbit',
   fit: 'orbit',
-  azimuth: 19,
-  elevation: 15,
+  azimuth: PINNED_VIEW.azimuth,
+  elevation: PINNED_VIEW.elevation,
   shape: 'free',
   ratioW: 30,
   ratioH: 1,
@@ -82,6 +102,8 @@ export const DEFAULT_VIEW: ViewSettings = {
   filter: 'none',
 };
 
-export function numberOr(v: number | Auto, fallback: number): number {
-  return v === AUTO ? fallback : v;
+/** The number `s` gives for `key`, or the pinned one where it is `'auto'`. */
+export function pinned(s: ViewSettings, key: AutoSetting): number {
+  const v = s[key];
+  return v === AUTO ? PINNED_VIEW[key] : v;
 }

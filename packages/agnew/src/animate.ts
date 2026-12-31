@@ -1,5 +1,5 @@
 import { type Channel, keys, type Mix, mix, type Patch, sum, wave } from '@msb235/blits';
-import type { Block, Design } from './design.js';
+import { type Block, clampWeight, type Design } from './design.js';
 import type { Motion } from './motion.js';
 
 /** A design over time. */
@@ -100,7 +100,7 @@ function fixed(design: Design, read: (channel: string) => number | undefined): D
     const { motion: _m, ...morph } = design.morph;
     const moved = design.morph.motion ? read(MORPH) : undefined;
     const base = design.morph.motion?.kind === 'wave' ? morph.weight + (moved ?? 0) : (moved ?? morph.weight);
-    out.morph = { ...morph, weight: Math.min(1, Math.max(0, base)) };
+    out.morph = { ...morph, weight: clampWeight(base) };
   }
   return out;
 }

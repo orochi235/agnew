@@ -1,4 +1,5 @@
 import type { Vec3 } from '../vec.js';
+import { PINNED_VIEW } from './settings.js';
 
 /** How `fit()` frames the curve. `orbit` keeps all of it in view from any
  *  angle; `tight` fills the frame from the current angle, edge to edge. */
@@ -183,7 +184,8 @@ export interface CameraPreset {
   elevation: number;
 }
 
-const THREE_QUARTER: CameraPreset = { label: 'Three-quarter', azimuth: 19, elevation: 15 };
+/** The angle a view opens at. */
+const THREE_QUARTER: CameraPreset = { label: 'Three-quarter', azimuth: PINNED_VIEW.azimuth, elevation: PINNED_VIEW.elevation };
 const FACE_ON: CameraPreset = { label: 'Face-on', azimuth: 0, elevation: 0 };
 
 /**

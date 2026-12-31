@@ -111,7 +111,7 @@ the pen, any motion, the mechanism and auto-rotation on the current frame, and
 `view.progress` (0–1 of the loop) reads or moves the clock.
 
 Neon and ink lines are evaluated on the GPU: every block kind has a GLSL copy
-(`three/glsl.ts`), its number params are uniforms, and a moving curve only
+(beside its math in `blocks.ts`), its number params are uniforms, and a moving curve only
 updates them. Tubes and ribbons rebuild on the CPU each frame. Measured
 headless on an M2 Max (Chrome, Metal) with a wave on the Harmonograph preset's
 50,000 points: GPU neon 60 fps, CPU neon 47, tube 33. `settings.gpu = false`
@@ -125,7 +125,7 @@ it, and `?present` does the same; the lab's **Present** button presents in place
 Escape.
 
 The lab saves presets (design plus look) by name in the browser, where they
-join the preset dropdown, or as `.agnew.json` files to keep or share.
+join the preset and morph dropdowns, or as `.agnew.json` files to keep or share.
 `presets/` holds files worth keeping; open one with **Load file**.
 
 Undo and redo are in the lab's toolbar (Mod+Z, Mod+Shift+Z) and cover the

@@ -4,13 +4,13 @@ import type { EvalContext } from '../blocks.js';
 import { type Curve, type Design, evaluate, sampleCount } from '../design.js';
 import { type Built, buildCurve } from './build.js';
 import { curveProgram } from './glsl.js';
-import type { ViewSettings } from './settings.js';
+import { STYLE_KIND, type ViewSettings } from './settings.js';
 
 /** Points in the curve the pen and trace measure distance along, while the
  *  drawn line is evaluated on the GPU. */
 const PEN_SAMPLES = 2000;
 
-const onGpu = (s: ViewSettings) => s.gpu && (s.style === 'neon' || s.style === 'ink');
+const onGpu = (s: ViewSettings) => s.gpu && STYLE_KIND[s.style] === 'line';
 
 /** The curve as built into `curveGroup` and `traceGroup`, and the pen's path along it. */
 export function createCurveStage(curveGroup: Group, traceGroup: Group) {

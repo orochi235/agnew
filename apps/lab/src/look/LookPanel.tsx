@@ -1,8 +1,8 @@
 import { ControlPanel, isAuto, withConfigValueAt } from '@weasel-js/labkit';
 import { AUTO } from 'agnew';
-import { cameraPresetsFor, frameAspect, type Shape, SHAPES, STYLE_DEFAULTS, type Style, type ViewSettings } from 'agnew/three';
+import { cameraPresetsFor, frameAspect, PINNED_VIEW, type Shape, SHAPES, STYLE_DEFAULTS, type Style, type ViewSettings } from 'agnew/three';
 import { refit, useAgnew, useAgnewView } from '../session';
-import { viewSchema } from '../viewSchema';
+import { viewSchema } from './viewSchema';
 
 /** The keys of `config` set to `'auto'`, for a panel to show as auto. */
 function autoKeys(config: Record<string, unknown>): ReadonlySet<string> {
@@ -22,8 +22,8 @@ function withNumbers<T extends Record<string, unknown>>(config: T, fill: (key: s
 
 const round = (v: number) => Math.round(v * 100) / 100;
 
-/** What an auto view setting pins to when the view has no number for it yet. */
-const DEFAULT_PINNED = { lineWidth: 1.6, lineOpacity: 0.55, bloom: 0.9, azimuth: 19, elevation: 15 };
+/** Turned to the angle that fills the frame most, close in, and held there. */
+const FILL_FRAME = { fit: 'tight', autoRotate: 'off', azimuth: AUTO, elevation: AUTO } satisfies Partial<ViewSettings>;
 
 /** How the curve is drawn and framed. */
 export function LookPanel() {
@@ -39,7 +39,7 @@ export function LookPanel() {
       if (named) view = { ...view, ratioW: named[0], ratioH: named[1] };
       if ((path === 'ratioW' || path === 'ratioH') && SHAPES[view.shape].ratio) view = { ...view, shape: 'custom' };
       if ((path === 'shape' && value !== 'free') || path === 'ratioW' || path === 'ratioH') {
-        view = { ...view, fit: 'tight', autoRotate: 'off', azimuth: AUTO, elevation: AUTO };
+        view = { ...view, ...FILL_FRAME };
       }
       return { ...s, view };
     });
@@ -56,7 +56,7 @@ export function LookPanel() {
         config={
           withNumbers(state.view as never, (k) => {
             const v = viewRef.current?.resolved()[k as 'bloom'];
-            return v === undefined ? (DEFAULT_PINNED as Record<string, number>)[k] : round(v);
+            return v === undefined ? (PINNED_VIEW as Record<string, number>)[k] : round(v);
           }) as never
         }
         setConfig={setView}
@@ -67,9 +67,7 @@ export function LookPanel() {
         <button
           className="ag-btn"
           type="button"
-          onClick={() =>
-            setState((s) => ({ ...s, view: { ...s.view, fit: 'tight', autoRotate: 'off', azimuth: AUTO, elevation: AUTO } }))
-          }
+          onClick={() => setState((s) => ({ ...s, view: { ...s.view, ...FILL_FRAME } }))}
         >
           Fill frame
         </button>

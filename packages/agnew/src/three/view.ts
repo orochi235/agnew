@@ -15,12 +15,12 @@ import { needsRebuild, reshapes, resolveLook, usesAuto } from './look.js';
 import { createMechanism } from './mechanism.js';
 import { createPipeline, paintSettings, sizePipeline } from './pipeline.js';
 import { spin, turnsCurve } from './rotation.js';
-import { DEFAULT_VIEW, numberOr, type ViewSettings } from './settings.js';
+import { DEFAULT_VIEW, pinned, type ViewSettings } from './settings.js';
 
 export type { AgnewView } from './api.js';
 export type { ViewClock } from './clock.js';
 export type { RecordOptions } from './export.js';
-export { DEFAULT_VIEW, STYLE_DEFAULTS, STYLES, type Style, type ViewSettings } from './settings.js';
+export { DEFAULT_VIEW, PINNED_VIEW, STYLE_DEFAULTS, STYLE_KIND, STYLES, type Style, type ViewSettings } from './settings.js';
 
 export function createAgnewView(
   canvas: HTMLCanvasElement,
@@ -40,7 +40,7 @@ export function createAgnewView(
   const scene = new Scene();
   const rig = createCameraRig(
     canvas,
-    { azimuth: numberOr(settings.azimuth, 19), elevation: numberOr(settings.elevation, 15) },
+    { azimuth: pinned(settings, 'azimuth'), elevation: pinned(settings, 'elevation') },
     { onUserOrbit: init.onUserOrbit, onCameraAngle: init.onCameraAngle },
   );
   const { camera } = rig;
@@ -54,7 +54,7 @@ export function createAgnewView(
   const aim = () => rig.aim(angle());
 
   let exporter!: ReturnType<typeof createExporter>;
-  const pipeline = createPipeline(canvas, scene, camera, numberOr(settings.bloom, 0.9), (p) => {
+  const pipeline = createPipeline(canvas, scene, camera, pinned(settings, 'bloom'), (p) => {
     exporter = createExporter({
       canvas,
       renderer: p.renderer,

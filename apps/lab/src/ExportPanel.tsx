@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { download, fileStem, presetLabel } from '../files';
-import { PlayButton } from '../PlayButton';
-import { useAgnew, useAgnewView } from '../session';
+import { download, fileStem } from './files';
+import { PlayButton } from './PlayButton';
+import { presetLabel } from './presets/options';
+import { useAgnew, useAgnewView } from './session';
 
 /** PNGs at a multiple of screen resolution, and WebM recordings. */
 export function ExportPanel() {
