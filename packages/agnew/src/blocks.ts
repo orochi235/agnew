@@ -17,6 +17,12 @@ export interface BlockKind {
   params: ParamSpecs;
   apply(p: Vec3, t: number, params: ParamValues): Vec3;
   /**
+   * `apply` as GLSL, for drawing on the GPU, which must agree with it: statements that update `vec3 p` at time
+   * `float t`, reading a param through `q`. The functions they call sit beside the math they copy, in `vec.ts` and
+   * `torus.ts`; `three/glsl.ts` builds the whole program.
+   */
+  glsl(q: (key: string) => string): string;
+  /**
    * A modifier that is linear at any fixed `t` (scale, rotate). Earlier joints
    * of the mechanism can be carried through it; through any other modifier
    * they are meaningless, so the mechanism restarts after it.
@@ -62,6 +68,11 @@ export const arm: BlockKind = {
     v = rotateY(rotateX(v, n(q, 'tiltX') * DEG), n(q, 'tiltY') * DEG);
     return [p[0] + v[0], p[1] + v[1], p[2] + v[2]];
   },
+  glsl: (q) => `{
+    float a = ${q('freq')} * t + ${q('phase')} * AG_DEG;
+    vec3 v = vec3(${q('radius')} * cos(a), ${q('radius')} * sin(a), 0.0);
+    p += agRotY(agRotX(v, ${q('tiltX')} * AG_DEG), ${q('tiltY')} * AG_DEG);
+  }`,
 };
 
 export const pendulum: BlockKind = {
@@ -83,6 +94,10 @@ export const pendulum: BlockKind = {
     const ax = unitAxis(q.axis as string);
     return [p[0] + ax[0] * s, p[1] + ax[1] * s, p[2] + ax[2] * s];
   },
+  glsl: (q) => `{
+    float s = ${q('amplitude')} * sin(${q('freq')} * t + ${q('phase')} * AG_DEG) * exp(-${q('damping')} * t / AG_TAU);
+    p += ${q('axis')} * s;
+  }`,
 };
 
 export const torusKnot: BlockKind = {
@@ -104,6 +119,8 @@ export const torusKnot: BlockKind = {
     const k = torusAt(n(q, 'R'), n(q, 'r'), u, v, n(q, 'unrollU'), n(q, 'unrollV'));
     return [p[0] + k[0], p[1] + k[1], p[2] + k[2]];
   },
+  glsl: (q) =>
+    `p += agTorusAt(${q('R')}, ${q('r')}, ${q('p')} * t, ${q('q')} * t + ${q('phase')} * AG_DEG, ${q('unrollU')}, ${q('unrollV')});`,
 };
 
 function sphereAt(radius: number, polar: number, azimuth: number): Vec3 {
@@ -124,6 +141,12 @@ export const wrapSphere: BlockKind = {
   apply([x, y, z], _t, q) {
     return sphereAt(n(q, 'radius') + z, Math.hypot(x, y) * n(q, 'wrap'), Math.atan2(y, x));
   },
+  glsl: (q) => `{
+    float rr = ${q('radius')} + p.z;
+    float polar = length(p.xy) * ${q('wrap')};
+    float az = agAtan(p.y, p.x);
+    p = vec3(rr * sin(polar) * cos(az), rr * sin(polar) * sin(az), rr * cos(polar));
+  }`,
   guide(q) {
     const r = n(q, 'radius');
     const lines: Vec3[][] = [];
@@ -160,6 +183,8 @@ export const wrapTorus: BlockKind = {
     const v = y * n(q, 'vScale') + n(q, 'vDrift') * t;
     return torusAt(n(q, 'R'), n(q, 'r') + z, u, v, n(q, 'unrollU'), n(q, 'unrollV'));
   },
+  glsl: (q) =>
+    `p = agTorusAt(${q('R')}, ${q('r')} + p.z, p.x * ${q('uScale')} + ${q('uDrift')} * t, p.y * ${q('vScale')} + ${q('vDrift')} * t, ${q('unrollU')}, ${q('unrollV')});`,
   guide(q) {
     const at = (u: number, v: number) => torusAt(n(q, 'R'), n(q, 'r'), u, v, n(q, 'unrollU'), n(q, 'unrollV'));
     const lines: Vec3[][] = [];
@@ -202,6 +227,8 @@ export const torusPatch: BlockKind = {
   apply(p, _t, q) {
     return patchAt(p, n(q, 'R'), n(q, 'r'), n(q, 'u0') * DEG, n(q, 'v0') * DEG, n(q, 'u1') * DEG, n(q, 'v1') * DEG, n(q, 'turn') * DEG, n(q, 'aspect'));
   },
+  glsl: (q) =>
+    `p = agPatchAt(p, ${q('R')}, ${q('r')}, ${q('u0')} * AG_DEG, ${q('v0')} * AG_DEG, ${q('u1')} * AG_DEG, ${q('v1')} * AG_DEG, ${q('turn')} * AG_DEG, ${q('aspect')});`,
 };
 
 export const decay: BlockKind = {
@@ -214,6 +241,7 @@ export const decay: BlockKind = {
     const k = Math.exp((-n(q, 'rate') * t) / TAU);
     return [p[0] * k, p[1] * k, p[2] * k];
   },
+  glsl: (q) => `p *= exp(-${q('rate')} * t / AG_TAU);`,
 };
 
 export const precess: BlockKind = {
@@ -228,6 +256,7 @@ export const precess: BlockKind = {
   apply(p, t, q) {
     return axisRotate(q.axis as string)(p, ((n(q, 'rate') * DEG) * t) / TAU);
   },
+  glsl: (q) => `p = agRotAxis(p, ${q('axis')}, ${q('rate')} * AG_DEG * t / AG_TAU);`,
 };
 
 export const scaleBlock: BlockKind = {
@@ -243,6 +272,7 @@ export const scaleBlock: BlockKind = {
   apply(p, _t, q) {
     return [p[0] * n(q, 'x'), p[1] * n(q, 'y'), p[2] * n(q, 'z')];
   },
+  glsl: (q) => `p *= vec3(${q('x')}, ${q('y')}, ${q('z')});`,
 };
 
 export const BLOCK_KINDS: readonly BlockKind[] = [

@@ -15,7 +15,7 @@ are unbuilt.
 - **Curves are computed on the CPU, and neon and ink lines again on the GPU.**
   Blocks are pure functions; the evaluator fills a `Float32Array`, which is the
   reference everything is tested against. Each block kind also has a GLSL copy
-  (`three/glsl.ts`) so a moving curve redraws by updating uniforms; tubes and
+  (beside its math in `blocks.ts`) so a moving curve redraws by updating uniforms; tubes and
   ribbons need frames along the curve, which are sequential, so they stay on
   the CPU. The smoke run compares GPU and CPU renders of every preset.
 - **Composable blocks, stored as plain data.** A design is an ordered list of
