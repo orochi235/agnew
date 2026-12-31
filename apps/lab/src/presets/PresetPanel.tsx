@@ -3,9 +3,9 @@ import { PRESETS, presetByName } from 'agnew';
 import { useMemo, useRef, useState } from 'react';
 import { download, fileStem, presetLabel } from '../files';
 import { PlayButton } from '../PlayButton';
-import { parsePresetFile, presetFile, SAVED_PREFIX, useSavedPresets } from '../saved';
 import { refit, setNote, useAgnew, useAgnewView, useNote } from '../session';
 import type { LabState } from '../state';
+import { parsePresetFile, presetFile, SAVED_PREFIX, useSavedPresets } from './saved';
 
 /** The dropdown's value while the state matches no preset. */
 const CUSTOM = 'custom';

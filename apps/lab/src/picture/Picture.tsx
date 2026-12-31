@@ -2,11 +2,11 @@ import { TrialTransport, usePresentation, useTrialClock } from '@weasel-js/labki
 import { useHashLink } from '@weasel-js/labkit/link';
 import { createAgnewView, frameAspect, shapeBox, type ViewSettings } from 'agnew/three';
 import { type CSSProperties, useCallback, useEffect, useRef, useState } from 'react';
+import { LINK, linkNotice } from '../link';
+import { refit, setNote, useAgnew, useAgnewView } from '../session';
+import type { LabState } from '../state';
 import { ArtLoupe } from './ArtLoupe';
 import { useFlyKeys } from './flyKeys';
-import { LINK, linkNotice } from './link';
-import { refit, setNote, useAgnew, useAgnewView } from './session';
-import type { LabState } from './state';
 
 /** Dims everything outside the frame's shape. Its geometry is live, so it
  *  arrives as custom properties rather than a class. */

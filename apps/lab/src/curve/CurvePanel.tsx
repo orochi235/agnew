@@ -1,8 +1,8 @@
 import { ControlPanel, f, isAuto, resolveConfigSchema } from '@weasel-js/labkit';
 import { AUTO, type Design, MAX_SAMPLES } from 'agnew';
 import { useAgnew } from '../session';
-import { StackEditor } from '../StackEditor';
 import { MorphEditor } from './MorphEditor';
+import { StackEditor } from './StackEditor';
 
 const curveSchema = resolveConfigSchema(
   f.schema({

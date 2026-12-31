@@ -2,7 +2,7 @@ import { ControlPanel, isAuto, withConfigValueAt } from '@weasel-js/labkit';
 import { AUTO } from 'agnew';
 import { cameraPresetsFor, frameAspect, type Shape, SHAPES, STYLE_DEFAULTS, type Style, type ViewSettings } from 'agnew/three';
 import { refit, useAgnew, useAgnewView } from '../session';
-import { viewSchema } from '../viewSchema';
+import { viewSchema } from './viewSchema';
 
 /** The keys of `config` set to `'auto'`, for a panel to show as auto. */
 function autoKeys(config: Record<string, unknown>): ReadonlySet<string> {

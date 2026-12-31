@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { droppedNotice, type LabState, restore, snapshot } from './state';
+import { droppedNotice, type LabState, restore, snapshot } from '../state';
 
 /** Built-in presets are addressed by name; saved ones by this prefix plus theirs. */
 export const SAVED_PREFIX = 'saved:';

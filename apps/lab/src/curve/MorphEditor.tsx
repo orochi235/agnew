@@ -1,7 +1,7 @@
 import { ControlPanel, f, resolveConfigSchema } from '@weasel-js/labkit';
 import { type Design, PRESETS, presetByName } from 'agnew';
-import { MotionFields } from '../MotionFields';
-import { SAVED_PREFIX, useSavedPresets } from '../saved';
+import { SAVED_PREFIX, useSavedPresets } from '../presets/saved';
+import { MotionFields } from './MotionFields';
 
 const NONE = '';
 const WEIGHT_RANGE = { min: 0, max: 1, step: 0.01 };
