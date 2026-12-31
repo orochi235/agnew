@@ -10,16 +10,15 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
-import { chromium } from 'playwright-core';
-import { createBlock, portableDesign, presetByName } from '../packages/agnew/dist/index.js';
-import { DEFAULT_VIEW, SHAPES, STYLE_DEFAULTS } from '../packages/agnew/dist/three/index.js';
-import { labHash } from './link.mjs';
+import { createDesign, presetByName } from '../packages/agnew/dist/index.js';
+import { SHAPES } from '../packages/agnew/dist/three/index.js';
+import { fileSlug, LAB_URL, labHash, launchBrowser, openLab, reportErrors, styledView, watchErrors } from './lib/lab.mjs';
 
 const SHAPE_RATIOS = Object.fromEntries(Object.entries(SHAPES).map(([k, v]) => [k, v.ratio ?? [1, 1]]));
 
 const { values } = parseArgs({
   options: {
-    url: { type: 'string', default: 'http://localhost:5190' },
+    url: { type: 'string', default: LAB_URL },
     out: { type: 'string', default: 'banners' },
     only: { type: 'string', default: '' },
   },
@@ -34,12 +33,6 @@ const SIZES = [
   { name: 'sidebar', width: 320, height: 1280 },
 ];
 
-const design = (turns, samples, blocks) => ({
-  version: 2, loop: 12, passes: 1,
-  turns,
-  samples,
-  blocks: blocks.map(([kind, params]) => createBlock(kind, params)),
-});
 const preset = (name) => presetByName(name).design();
 
 /** `d` with every torus block unrolled by `around` and `through`. */
@@ -53,9 +46,7 @@ function unrolled(d, around, through) {
 /** Shapes the unrolled strips go into; they are long by nature. */
 const STRIPS = ['topbar', 'banner', 'header'];
 
-function view(style, patch = {}) {
-  return { ...DEFAULT_VIEW, ...STYLE_DEFAULTS[style], style, autoRotate: 'off', fit: 'tight', azimuth: 0, ...patch, layers: DEFAULT_VIEW.layers };
-}
+const view = (style, patch) => styledView(style, { fit: 'tight', azimuth: 0, ...patch });
 
 const LOOKS = [
   { name: 'Woven band, ice', design: preset('Woven band'), view: view('neon', { palette: 'ice', lineOpacity: 0.3, bloom: 0.6 }) },
@@ -68,12 +59,12 @@ const LOOKS = [
   { name: 'Orbiting spirograph, ice ribbon', design: preset('Orbiting spirograph'), view: view('ribbon', { ribbonWidth: 0.02 }) },
   {
     name: 'Moire drift',
-    design: design(1, 30000, [['torusKnot', { p: 3, q: 101, R: 0.75, r: 0.25 }]]),
+    design: createDesign(1, 30000, [['torusKnot', { p: 3, q: 101, R: 0.75, r: 0.25 }]]),
     view: view('neon', { palette: 'aurora', lineOpacity: 0.25, bloom: 0.5, lineWidth: 1.1 }),
   },
   {
     name: 'Comb',
-    design: design(1, 20000, [
+    design: createDesign(1, 20000, [
       ['pendulum', { axis: 'x', amplitude: 0.95, freq: 1, phase: 0 }],
       ['pendulum', { axis: 'y', amplitude: 0.25, freq: 37, phase: 0 }],
       ['pendulum', { axis: 'z', amplitude: 0.3, freq: 2, phase: 30 }],
@@ -82,7 +73,7 @@ const LOOKS = [
   },
   {
     name: 'Slow orbit',
-    design: design(30, 60000, [
+    design: createDesign(30, 60000, [
       ['arm', { radius: 0.6, freq: 1 }],
       ['arm', { radius: 0.3, freq: -7.03 }],
       ['arm', { radius: 0.08, freq: 31, tiltX: 60 }],
@@ -91,7 +82,7 @@ const LOOKS = [
   },
   {
     name: 'Brass loom',
-    design: design(1, 24000, [['torusKnot', { p: 4, q: 61, R: 0.72, r: 0.22 }]]),
+    design: createDesign(1, 24000, [['torusKnot', { p: 4, q: 61, R: 0.72, r: 0.22 }]]),
     view: view('tube', { tubeRadius: 0.004, bloom: 0.1 }),
   },
   {
@@ -132,13 +123,13 @@ const LOOKS = [
   },
   {
     name: 'Moire drift, uncoiled',
-    design: unrolled(design(1, 30000, [['torusKnot', { p: 3, q: 101, R: 0.75, r: 0.25 }]]), 1, 0),
+    design: unrolled(createDesign(1, 30000, [['torusKnot', { p: 3, q: 101, R: 0.75, r: 0.25 }]]), 1, 0),
     view: view('neon', { palette: 'aurora', lineOpacity: 0.25, bloom: 0.4, lineWidth: 1.1 }),
     shapes: STRIPS,
   },
   {
     name: 'Brass loom, uncoiled',
-    design: unrolled(design(1, 24000, [['torusKnot', { p: 4, q: 61, R: 0.72, r: 0.22 }]]), 1, 0),
+    design: unrolled(createDesign(1, 24000, [['torusKnot', { p: 4, q: 61, R: 0.72, r: 0.22 }]]), 1, 0),
     view: view('tube', { tubeRadius: 0.004, bloom: 0.1 }),
     shapes: STRIPS,
   },
@@ -152,14 +143,14 @@ const LOOKS = [
 
 const banners = SIZES.flatMap((shape) =>
   LOOKS.filter((look) => !look.shapes || look.shapes.includes(shape.name)).map((look) => ({
-    name: `${shape.name}/${look.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`,
+    name: `${shape.name}/${fileSlug(look.name)}`,
     shape,
     look,
   })),
 );
 const selected = banners.filter((b) => b.name.includes(values.only.toLowerCase()));
 console.log(`onto: plan ${selected.length} banners`);
-const browser = await chromium.launch({ channel: 'chrome', headless: true, args: ['--use-angle=metal'] });
+const browser = await launchBrowser();
 const errors = [];
 const links = [];
 let i = 0;
@@ -168,16 +159,13 @@ for (const shape of SIZES) {
   if (!mine.length) continue;
   mkdirSync(join(values.out, shape.name), { recursive: true });
   const page = await browser.newPage({ viewport: { width: shape.width, height: shape.height }, deviceScaleFactor: 2 });
-  page.on('pageerror', (e) => errors.push(e.message));
-  page.on('console', (m) => m.type() === 'error' && !m.text().includes('favicon') && errors.push(m.text()));
+  watchErrors(page, errors);
   for (const b of mine) {
     i += 1;
     const [ratioW, ratioH] = SHAPE_RATIOS[shape.name];
     const view = { ...b.look.view, shape: shape.name, ratioW, ratioH, stretch: true };
-    const hash = labHash({ preset: '', design: portableDesign(b.look.design), view });
-    await page.goto('about:blank');
-    await page.goto(`${values.url}/?bare${hash}`);
-    await page.waitForSelector('.ag-canvas');
+    const hash = labHash({ design: b.look.design, view });
+    await openLab(page, values.url, hash, { bare: true });
     await page.waitForTimeout(2000);
     const file = join(values.out, `${b.name}.png`);
     await page.locator('.ag-canvas').screenshot({ path: file });
@@ -190,7 +178,4 @@ for (const shape of SIZES) {
 await browser.close();
 mkdirSync(values.out, { recursive: true });
 writeFileSync(join(values.out, 'links.tsv'), `${links.join('\n')}\n`);
-if (errors.length) {
-  console.error(`page errors:\n${[...new Set(errors)].join('\n')}`);
-  process.exitCode = 1;
-}
+reportErrors(errors);

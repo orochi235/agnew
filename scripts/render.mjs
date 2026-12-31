@@ -10,14 +10,12 @@ import { mkdirSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { pathToFileURL } from 'node:url';
-import { chromium } from 'playwright-core';
-import { portableDesign } from '../packages/agnew/dist/index.js';
-import { labHash } from './link.mjs';
+import { fileSlug, LAB_URL, labHash, launchBrowser, openLab, reportErrors, watchErrors } from './lib/lab.mjs';
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
   options: {
-    url: { type: 'string', default: 'http://localhost:5190' },
+    url: { type: 'string', default: LAB_URL },
     out: { type: 'string' },
     only: { type: 'string', default: '' },
   },
@@ -31,25 +29,20 @@ const selected = LOOKS.filter((l) => only.test(l.name));
 mkdirSync(out, { recursive: true });
 console.log(`onto: plan ${selected.length} renders`);
 
-const browser = await chromium.launch({ channel: 'chrome', headless: true, args: ['--use-angle=metal'] });
+const browser = await launchBrowser();
 const errors = [];
 let i = 0;
 for (const look of selected) {
   i += 1;
   const page = await browser.newPage({ viewport: { width: look.width, height: look.height }, deviceScaleFactor: 2 });
-  page.on('pageerror', (e) => errors.push(e.message));
-  const hash = labHash({ preset: '', design: portableDesign(look.design), view: look.view });
-  await page.goto(`${values.url}/?bare${hash}`);
-  await page.waitForSelector('.ag-canvas');
+  watchErrors(page, errors);
+  await openLab(page, values.url, labHash({ design: look.design, view: look.view }), { bare: true });
   await page.waitForTimeout(2500);
-  const path = join(out, `${look.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.png`);
+  const path = join(out, `${fileSlug(look.name)}.png`);
   await page.locator('.ag-canvas').screenshot({ path });
   await page.close();
   console.log(`${String(i).padStart(2)}/${selected.length} ${path}`);
   console.log(`onto: progress ${i}/${selected.length}`);
 }
 await browser.close();
-if (errors.length) {
-  console.error(`page errors:\n${[...new Set(errors)].join('\n')}`);
-  process.exitCode = 1;
-}
+reportErrors(errors);

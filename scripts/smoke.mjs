@@ -11,16 +11,15 @@
 
 import { readFileSync, statSync, writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
-import { chromium } from 'playwright-core';
 import { PRESETS, portableDesign } from '../packages/agnew/dist/index.js';
 import { DEFAULT_VIEW } from '../packages/agnew/dist/three/index.js';
-import { labHash, stateIn } from './link.mjs';
+import { LAB_URL, labHash, launchBrowser, stateIn, watchErrors } from './lib/lab.mjs';
 
 const { values } = parseArgs({
-  options: { url: { type: 'string', default: 'http://localhost:5190' }, only: { type: 'string', multiple: true } },
+  options: { url: { type: 'string', default: LAB_URL }, only: { type: 'string', multiple: true } },
 });
 
-const browser = await chromium.launch({ channel: 'chrome', headless: true, args: ['--use-angle=metal'] });
+const browser = await launchBrowser();
 // Retina scale: large exports only fail when device pixels multiply the size.
 const page = await browser.newPage({
   viewport: { width: 1280, height: 800 },
@@ -28,8 +27,7 @@ const page = await browser.newPage({
   acceptDownloads: true,
 });
 const errors = [];
-page.on('pageerror', (e) => errors.push(e.message));
-page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+watchErrors(page, errors);
 
 const steps = [];
 const step = (name, fn) => steps.push([name, fn]);
