@@ -125,7 +125,7 @@ it, and `?present` does the same; the lab's **Present** button presents in place
 Escape.
 
 The lab saves presets (design plus look) by name in the browser, where they
-join the preset dropdown, or as `.agnew.json` files to keep or share.
+join the preset and morph dropdowns, or as `.agnew.json` files to keep or share.
 `presets/` holds files worth keeping; open one with **Load file**.
 
 Undo and redo are in the lab's toolbar (Mod+Z, Mod+Shift+Z) and cover the

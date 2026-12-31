@@ -1,8 +1,6 @@
-import { useCallback, useState } from 'react';
+import { useSyncExternalStore } from 'react';
 import { droppedNotice, type LabState, restore, snapshot } from '../state';
-
-/** Built-in presets are addressed by name; saved ones by this prefix plus theirs. */
-export const SAVED_PREFIX = 'saved:';
+import { savedValue } from './options';
 
 const KEY = 'agnew.presets';
 
@@ -26,31 +24,56 @@ function read(): SavedPreset[] {
   }
 }
 
-function write(list: SavedPreset[]): boolean {
+function write(presets: readonly SavedPreset[]): boolean {
   try {
-    localStorage.setItem(KEY, JSON.stringify(list.map((p) => ({ name: p.name, state: snapshot(p.state) }))));
+    localStorage.setItem(KEY, JSON.stringify(presets.map((p) => ({ name: p.name, state: snapshot(p.state) }))));
     return true;
   } catch {
     return false;
   }
 }
 
-/** Presets saved in this browser. Saving under an existing name replaces it. */
-export function useSavedPresets() {
-  const [list, setList] = useState(read);
-  const save = useCallback((name: string, state: LabState) => {
-    const next = [...read().filter((p) => p.name !== name), { name, state: { ...state, preset: SAVED_PREFIX + name } }];
-    next.sort((a, b) => a.name.localeCompare(b.name));
-    const ok = write(next);
-    setList(next);
-    return ok;
-  }, []);
-  const remove = useCallback((name: string) => {
-    const next = read().filter((p) => p.name !== name);
-    write(next);
-    setList(next);
-  }, []);
-  return { list, save, remove };
+let list: readonly SavedPreset[] | null = null;
+const listeners = new Set<() => void>();
+
+function set(next: readonly SavedPreset[]) {
+  list = next;
+  for (const listener of listeners) listener();
+}
+
+if (typeof window !== 'undefined') {
+  // Fires for another tab's writes only; a null key is the whole storage cleared.
+  window.addEventListener('storage', (e) => {
+    if (e.key === KEY || e.key === null) set(read());
+  });
+}
+
+/** The presets saved in this browser, by name. The same array until one is saved or removed. */
+export const savedPresets = (): readonly SavedPreset[] => (list ??= read());
+
+/** Runs `listener` whenever `savedPresets` changes; returns how to stop it. */
+export function onSavedPresets(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => void listeners.delete(listener);
+}
+
+/** `savedPresets`, for a component to follow. */
+export const useSavedPresets = () => useSyncExternalStore(onSavedPresets, savedPresets);
+
+/** Saves `state` under `name`, in place of any preset already there. False when the browser would not store it,
+ *  which leaves it listed until the page reloads. */
+export function savePreset(name: string, state: LabState): boolean {
+  const next = [...read().filter((p) => p.name !== name), { name, state: { ...state, preset: savedValue(name) } }];
+  next.sort((a, b) => a.name.localeCompare(b.name));
+  const ok = write(next);
+  set(next);
+  return ok;
+}
+
+export function removePreset(name: string) {
+  const next = read().filter((p) => p.name !== name);
+  write(next);
+  set(next);
 }
 
 /** A preset as a downloadable JSON file. */

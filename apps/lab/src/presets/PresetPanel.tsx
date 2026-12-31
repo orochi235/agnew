@@ -1,11 +1,10 @@
-import { type ConfigOption, ControlPanel, f, resolveConfigSchema, usePresentation } from '@weasel-js/labkit';
-import { PRESETS, presetByName } from 'agnew';
+import { ControlPanel, f, resolveConfigSchema, usePresentation } from '@weasel-js/labkit';
 import { useMemo, useRef, useState } from 'react';
-import { download, fileStem, presetLabel } from '../files';
+import { download, fileStem } from '../files';
 import { PlayButton } from '../PlayButton';
 import { refit, setNote, useAgnew, useAgnewView, useNote } from '../session';
-import type { LabState } from '../state';
-import { parsePresetFile, presetFile, SAVED_PREFIX, useSavedPresets } from './saved';
+import { presetFor, presetLabel, presetOptions, savedName, savedValue } from './options';
+import { parsePresetFile, presetFile, removePreset, savePreset, useSavedPresets } from './saved';
 
 /** The dropdown's value while the state matches no preset. */
 const CUSTOM = 'custom';
@@ -16,36 +15,28 @@ export function PresetPanel() {
   const viewRef = useAgnewView();
   const { enter: present } = usePresentation();
   const saved = useSavedPresets();
-  const [name, setName] = useState(() => (state.preset.startsWith(SAVED_PREFIX) ? presetLabel(state.preset) : ''));
+  const [name, setName] = useState(() => savedName(state.preset) ?? '');
   const note = useNote();
   const fileRef = useRef<HTMLInputElement>(null);
 
-  const replace = (next: LabState) => setState(next);
   const loadPreset = (value: string) => {
     setNote('');
-    if (value.startsWith(SAVED_PREFIX)) {
-      const p = saved.list.find((x) => SAVED_PREFIX + x.name === value);
-      if (!p) return;
-      replace({ ...p.state, preset: value });
-      setName(p.name);
-    } else {
-      const p = presetByName(value);
-      if (!p) return;
-      setState((s) => ({ ...s, preset: value, design: p.design() }));
-      setName('');
-    }
+    const found = presetFor(value, saved);
+    if (!found) return;
+    setState((s) => ({ ...s, ...found, preset: value }));
+    setName(savedName(value) ?? '');
     refit(viewRef);
   };
-  const savePreset = () => {
+  const save = () => {
     const n = name.trim() || 'Untitled';
     setName(n);
-    const ok = saved.save(n, state);
-    setState((s) => ({ ...s, preset: SAVED_PREFIX + n }));
+    const ok = savePreset(n, state);
+    setState((s) => ({ ...s, preset: savedValue(n) }));
     setNote(ok ? `Saved “${n}” in this browser.` : 'This browser would not store it; use Save file instead.');
   };
-  const deletePreset = () => {
+  const remove = () => {
     const n = presetLabel(state.preset);
-    saved.remove(n);
+    removePreset(n);
     setState((s) => ({ ...s, preset: '' }));
     setNote(`Deleted “${n}”.`);
   };
@@ -57,7 +48,7 @@ export function PresetPanel() {
     if (!file) return;
     try {
       const p = parsePresetFile(await file.text());
-      replace({ ...p.state, preset: '' });
+      setState({ ...p.state, preset: '' });
       setName(p.name);
       setNote(`Loaded “${p.name}” from ${file.name}.${p.notice ? ` ${p.notice}` : ''}`);
       refit(viewRef);
@@ -66,33 +57,25 @@ export function PresetPanel() {
     }
   };
 
-  const presetOptions = useMemo(() => {
-    const options: ConfigOption[] = [
-      ...PRESETS.map((p) => ({ value: p.name, label: p.name })),
-      ...saved.list.map((p) => ({ value: SAVED_PREFIX + p.name, label: `${p.name} (saved)` })),
-    ];
-    return options.some((o) => o.value === state.preset)
-      ? options
-      : [{ value: CUSTOM, label: 'Custom (unsaved)' }, ...options];
-  }, [saved.list, state.preset]);
-  const presetSchema = useMemo(
-    () => resolveConfigSchema(f.schema({ preset: f.enum<string>(CUSTOM, presetOptions).label('Preset') })),
-    [presetOptions],
-  );
-  const presetValue = presetOptions.some((o) => o.value === state.preset) ? state.preset : CUSTOM;
+  const options = useMemo(() => presetOptions(saved), [saved]);
+  const known = options.some((o) => o.value === state.preset);
+  const presetSchema = useMemo(() => {
+    const shown = known ? options : [{ value: CUSTOM, label: 'Custom (unsaved)' }, ...options];
+    return resolveConfigSchema(f.schema({ preset: f.enum<string>(CUSTOM, shown).label('Preset') }));
+  }, [options, known]);
 
   return (
     <div className="ag-panel">
       <ControlPanel
         schema={presetSchema}
-        config={{ preset: presetValue }}
+        config={{ preset: known ? state.preset : CUSTOM }}
         setConfig={(_p, v) => v !== CUSTOM && loadPreset(v as string)}
       />
       <form
         className="ag-buttons"
         onSubmit={(e) => {
           e.preventDefault();
-          savePreset();
+          save();
         }}
       >
         <input
@@ -103,8 +86,8 @@ export function PresetPanel() {
           aria-label="Preset name"
         />
         <button className="ag-btn" type="submit">Save preset</button>
-        {state.preset.startsWith(SAVED_PREFIX) && (
-          <button className="ag-btn" type="button" onClick={deletePreset}>
+        {savedName(state.preset) !== null && (
+          <button className="ag-btn" type="button" onClick={remove}>
             Delete
           </button>
         )}
